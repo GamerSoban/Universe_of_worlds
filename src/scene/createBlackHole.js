@@ -1,0 +1,86 @@
+import * as THREE from 'three'
+
+const diskVertexShader = `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`
+
+const diskFragmentShader = `
+  uniform float time;
+  varying vec2 vUv;
+  void main() {
+    vec2 p = vUv - 0.5;
+    float radius = length(p) * 2.0;
+    float angle = atan(p.y, p.x);
+    float bands = 0.5 + 0.5 * sin(radius * 110.0 + sin(angle * 7.0 + time * 0.3) * 4.0 - time * 1.7);
+    float innerHeat = 1.0 - smoothstep(0.42, 0.66, radius);
+    vec3 warm = vec3(1.0, 0.34, 0.1);
+    vec3 hot = vec3(1.0, 0.78, 0.45);
+    vec3 cool = vec3(0.18, 0.5, 0.92);
+    vec3 color = mix(warm, hot, bands * 0.66 + innerHeat * 0.24);
+    color = mix(color, cool, smoothstep(0.72, 0.98, radius) * 0.48);
+    float ringMask = smoothstep(0.4, 0.45, radius) * (1.0 - smoothstep(0.95, 1.0, radius));
+    float alpha = ringMask * (0.28 + bands * 0.42);
+    gl_FragColor = vec4(color, alpha);
+  }
+`
+
+export function createBlackHole() {
+  const group = new THREE.Group()
+  group.name = 'Distant black hole'
+
+  const horizonGeometry = new THREE.SphereGeometry(4.6, 32, 24)
+  const horizonMaterial = new THREE.MeshBasicMaterial({ color: 0x010106, toneMapped: false })
+  const horizon = new THREE.Mesh(horizonGeometry, horizonMaterial)
+  group.add(horizon)
+
+  const diskGeometry = new THREE.RingGeometry(5.2, 12.5, 128, 4)
+  const diskMaterial = new THREE.ShaderMaterial({
+    uniforms: { time: { value: 0 } },
+    vertexShader: diskVertexShader,
+    fragmentShader: diskFragmentShader,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    toneMapped: false,
+  })
+  const disk = new THREE.Mesh(diskGeometry, diskMaterial)
+  disk.rotation.x = THREE.MathUtils.degToRad(76)
+  disk.rotation.z = THREE.MathUtils.degToRad(-14)
+  group.add(disk)
+
+  const innerDiskGeometry = new THREE.RingGeometry(5.0, 7.1, 128, 2)
+  const innerDiskMaterial = new THREE.MeshBasicMaterial({
+    color: 0x81c9ff,
+    transparent: true,
+    opacity: 0.27,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    toneMapped: false,
+  })
+  const innerDisk = new THREE.Mesh(innerDiskGeometry, innerDiskMaterial)
+  innerDisk.rotation.copy(disk.rotation)
+  group.add(innerDisk)
+
+  return {
+    object: group,
+    update(time) {
+      diskMaterial.uniforms.time.value = time
+      disk.rotation.z = THREE.MathUtils.degToRad(-14) + time * 0.012
+      innerDisk.rotation.z = THREE.MathUtils.degToRad(-14) - time * 0.02
+    },
+    dispose() {
+      horizonGeometry.dispose()
+      horizonMaterial.dispose()
+      diskGeometry.dispose()
+      diskMaterial.dispose()
+      innerDiskGeometry.dispose()
+      innerDiskMaterial.dispose()
+    },
+  }
+}
