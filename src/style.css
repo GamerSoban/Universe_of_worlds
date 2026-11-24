@@ -333,3 +333,52 @@ h1 span { color: #d8c29f; }
   .celestial-detail--tilt .celestial-copy { width: auto; padding-top: 126px; }
   .celestial-detail--tilt .celestial-copy h2 { font-size: clamp(48px, 12vw, 82px); }
 }
+
+/* Story-page finish: let the moving body remain visible while copy sits on a calm reading field. */
+.celestial-detail-shade {
+  background: linear-gradient(90deg, rgba(3, 5, 13, .985) 0%, rgba(3, 5, 13, .94) 36%, rgba(3, 5, 13, .62) 56%, rgba(3, 5, 13, .08) 82%, transparent 100%),
+    radial-gradient(ellipse at 74% 47%, color-mix(in srgb, var(--body-accent), transparent 78%), transparent 48%);
+}
+.celestial-article { max-width: 530px; padding: 3px 8px 12px 0; }
+.celestial-article section { margin-top: 30px; padding-top: 20px; border-top: 1px solid color-mix(in srgb, var(--body-accent), transparent 76%); }
+.celestial-article h3 { margin: 0 0 10px; color: color-mix(in srgb, var(--body-accent), white 18%); font: 400 22px/1.35 Georgia, 'Times New Roman', serif; }
+.celestial-article p { margin: 0; color: rgba(245, 242, 236, .9); font-size: 17px; line-height: 1.8; }
+.celestial-article a { display: inline-block; margin-top: 28px; color: color-mix(in srgb, var(--body-accent), white 22%); font: 12px/1.6 var(--mono); text-underline-offset: 4px; }
+.celestial-article a:focus-visible { outline: 2px solid #e5c99e; outline-offset: 4px; }
+
+/* Uranus' long title now follows the same editorial rhythm as the other worlds. */
+.celestial-detail--tilt .celestial-copy { width: min(510px, 43vw); padding-top: clamp(145px, 19vh, 190px); }
+.celestial-detail--tilt .celestial-copy h2 { max-width: 480px; font-size: clamp(62px, 7vw, 98px); letter-spacing: -.065em; }
+.celestial-detail--tilt .celestial-descriptor { max-width: 360px; margin: 18px 0 32px; }
+
+/* Keep Sagittarius A*'s disc legible as atmosphere behind the editorial column. */
+.black-hole-detail-wash {
+  background: linear-gradient(90deg, rgba(1, 1, 3, .995) 0%, rgba(1, 1, 3, .97) 34%, rgba(1, 1, 3, .86) 50%, rgba(1, 1, 3, .24) 73%, transparent 100%);
+}
+.black-hole-detail-copy { width: min(790px, 52vw); }
+.black-hole-article p { color: rgba(245, 243, 239, .92); }
+.black-hole-facts strong { color: #fff8ed; }
+
+.control-hint { position: absolute; left: clamp(34px, 7.4vw, 112px); bottom: clamp(72px, 10vh, 102px); margin: 0; color: rgba(232, 230, 224, .72); font: 10px/1.5 var(--mono); opacity: 0; pointer-events: none; transition: opacity 240ms ease; }
+.landing.is-exploring .control-hint { opacity: 1; }
+.black-hole-card-link:focus-visible, .black-hole-close:focus-visible { outline: 2px solid #e5c99e; outline-offset: 5px; }
+
+@media (max-width: 850px) {
+  .celestial-detail-shade { position: fixed; background: linear-gradient(180deg, rgba(3, 5, 13, .62), rgba(3, 5, 13, .95) 39%, #03050d 82%), radial-gradient(ellipse at 72% 25%, color-mix(in srgb, var(--body-accent), transparent 75%), transparent 46%); }
+  .celestial-detail--tilt .celestial-copy { width: auto; padding-top: 126px; }
+  .celestial-detail--tilt .celestial-copy h2 { font-size: clamp(48px, 12vw, 82px); }
+  .celestial-article { max-width: none; }
+  .celestial-article section { margin-top: 22px; padding-top: 16px; }
+  .celestial-article h3 { font-size: 20px; }
+  .celestial-article p { font-size: 16px; line-height: 1.75; }
+  .black-hole-detail-wash { background: linear-gradient(180deg, rgba(1, 1, 3, .74), rgba(1, 1, 3, .94) 45%, rgba(1, 1, 3, .985)); }
+  .black-hole-detail-copy { width: auto; }
+}
+
+@media (max-width: 600px) {
+  .control-hint { left: 22px; bottom: 78px; font-size: 9px; }
+}
+@media (pointer: coarse) {
+  .control-hint { font-size: 0; }
+  .control-hint::after { content: 'Tap a world to explore'; font-size: 10px; }
+}

@@ -11,6 +11,34 @@ const CAMERA_ELEVATION = THREE.MathUtils.degToRad(22)
 const FRAME_FILL = 0.85
 const MIN_CAMERA_DISTANCE = Math.max(16, SOLAR_SYSTEM.sunRadius * 6)
 
+function fadeInOpaqueMaterials(objects, reducedMotion, onComplete) {
+  const materials = new Set()
+  objects.forEach((object) => object.traverse((child) => {
+    if ((!child.isMesh && !child.isLine) || !child.material) return
+    const meshMaterials = Array.isArray(child.material) ? child.material : [child.material]
+    meshMaterials.forEach((material) => {
+      if (material.transparent || material.opacity < 1) return
+      material.transparent = true
+      material.opacity = 0
+      material.needsUpdate = true
+      materials.add(material)
+    })
+  }))
+  const finish = () => {
+    materials.forEach((material) => {
+      material.transparent = false
+      material.opacity = 1
+      material.needsUpdate = true
+    })
+    onComplete?.()
+  }
+  if (!materials.size || reducedMotion) {
+    finish()
+    return null
+  }
+  return gsap.to([...materials], { opacity: 1, duration: 0.72, ease: 'power2.out', onComplete: finish })
+}
+
 export class UniverseScene {
   constructor(container) {
     this.container = container
@@ -36,7 +64,7 @@ export class UniverseScene {
     this.blackHole = createBlackHole()
     this.centralLight = createCentralLight(this.textureLoader)
     this.solarSystem = new SolarSystem(this.textureLoader)
-    this.ambientLight = new THREE.AmbientLight(0x8999c3, 0.045)
+    this.ambientLight = new THREE.AmbientLight(0x8999c3, 0.07)
     this.scene.add(
       this.deepSpace.object,
       this.starfield.object,
@@ -84,8 +112,10 @@ export class UniverseScene {
     this.blackHoleHandlers = null
     this.celestialHandlers = null
     this.hoveredBodyId = null
+    this.pickTargets = [...this.solarSystem.selectables, this.centralLight.selectable, this.blackHole.object]
     this.blackHoleFocusState = null
     this.focusTimeline = null
+    this.sceneFadeTween = null
     this.isBlackHoleFocused = false
     this.onCanvasPointerDown = (event) => {
       this.pointerDown = { id: event.pointerId, x: event.clientX, y: event.clientY, dragged: false }
@@ -221,8 +251,7 @@ export class UniverseScene {
     if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) return null
     this.pointer.set(((event.clientX - bounds.left) / bounds.width) * 2 - 1, -((event.clientY - bounds.top) / bounds.height) * 2 + 1)
     this.raycaster.setFromCamera(this.pointer, this.camera)
-    const targets = [...this.solarSystem.selectables, this.centralLight.selectable, this.blackHole.object]
-    const hit = this.raycaster.intersectObjects(targets, true)[0]
+    const hit = this.raycaster.intersectObjects(this.pickTargets, true)[0]
     if (!hit) return null
     let ancestor = hit.object
     while (ancestor && ancestor !== this.blackHole.object) ancestor = ancestor.parent
@@ -252,14 +281,16 @@ export class UniverseScene {
   }
 
   focusCelestialBody(id) {
-    if (this.isCelestialFocused || this.disposed) return
+    if (this.isBlackHoleFocused || this.isCelestialFocused || this.focusTimeline || this.disposed) return false
     const orbit = this.solarSystem.orbits.find(({ data }) => data.name.toLowerCase() === id)
     const body = id === 'sun' ? this.centralLight.selectable : orbit?.planet.surface
     if (!body) return false
+    const worldPosition = body.getWorldPosition(new THREE.Vector3())
+    const cameraOffset = this.camera.position.clone().sub(this.controls.target)
+    if (!Number.isFinite(worldPosition.x) || cameraOffset.lengthSq() === 0) return false
     this.setBlackHoleHover(false)
     this.isCelestialFocused = true
     this.animationSpeed = 0
-    const worldPosition = body.getWorldPosition(new THREE.Vector3())
     this.celestialFocusState = {
       position: this.camera.position.clone(), target: this.controls.target.clone(),
       minDistance: this.controls.minDistance, maxDistance: this.controls.maxDistance,
@@ -272,8 +303,11 @@ export class UniverseScene {
       path.visible = false
     })
     this.centralLight.object.visible = true
-    const offset = this.camera.position.clone().sub(this.controls.target).normalize()
-    const distance = id === 'sun' ? 13 : Math.max(1.4, orbit.data.radius * 6.2)
+    const offset = cameraOffset.normalize()
+    const frameRadius = id === 'sun'
+      ? 2.25
+      : orbit.data.radius * (id === 'saturn' ? 2.35 : id === 'uranus' ? 1.55 : 1.12)
+    const distance = id === 'sun' ? 13 : Math.max(4, frameRadius * 6.2)
     const right = new THREE.Vector3(1, 0, 0).applyQuaternion(this.camera.quaternion)
     const framingOffset = distance * 0.12
     const target = worldPosition.clone().addScaledVector(right, -framingOffset)
@@ -286,7 +320,7 @@ export class UniverseScene {
   }
 
   restoreCelestialSystem(onComplete) {
-    if (!this.isCelestialFocused || !this.celestialFocusState || this.disposed) return
+    if (!this.isCelestialFocused || !this.celestialFocusState || this.disposed) return false
     this.focusTimeline?.kill()
     this.controls.enabled = false
     const state = this.celestialFocusState
@@ -342,11 +376,14 @@ export class UniverseScene {
         onComplete?.()
         return
       }
-      gsap.to(fadeTargets, { opacity: 1, duration: 0.7, ease: 'power2.out', onComplete: () => {
+      this.sceneFadeTween?.kill()
+      this.sceneFadeTween = gsap.to(fadeTargets, { opacity: 1, duration: 0.7, ease: 'power2.out', onComplete: () => {
         fadeTargets.forEach((material) => { material.transparent = false; material.needsUpdate = true })
+        this.sceneFadeTween = null
         onComplete?.()
       } })
     }}).to(this.camera.position,{x:state.position.x,y:state.position.y,z:state.position.z},0).to(this.controls.target,{x:state.target.x,y:state.target.y,z:state.target.z},0)
+    return true
   }
 
   isPointerOverBlackHole(event) {
@@ -373,7 +410,8 @@ export class UniverseScene {
   }
 
   focusBlackHole() {
-    if (this.isBlackHoleFocused || this.disposed) return
+    if (this.isBlackHoleFocused || this.isCelestialFocused || this.focusTimeline || this.disposed) return false
+    if (!this.blackHole.object.position.lengthSq()) return false
     this.setBlackHoleHover(false)
     this.isBlackHoleFocused = true
     this.blackHoleFocusState = {
@@ -411,10 +449,11 @@ export class UniverseScene {
     })
       .to(this.camera.position, { x: destination.x, y: destination.y, z: destination.z }, 0)
       .to(this.controls.target, { x: target.x, y: target.y, z: target.z }, 0)
+    return true
   }
 
   restoreSolarSystem(onComplete) {
-    if (!this.isBlackHoleFocused || !this.blackHoleFocusState || this.disposed) return
+    if (!this.isBlackHoleFocused || !this.blackHoleFocusState || this.disposed) return false
     this.focusTimeline?.kill()
     this.controls.enabled = false
     const state = this.blackHoleFocusState
@@ -430,12 +469,17 @@ export class UniverseScene {
         this.controls.update()
         this.blackHoleFocusState = null
         this.focusTimeline = null
-        this.isBlackHoleFocused = false
-        onComplete?.()
+        this.sceneFadeTween?.kill()
+        this.sceneFadeTween = fadeInOpaqueMaterials([this.solarSystem.object, this.centralLight.object], this.reducedMotion, () => {
+          this.sceneFadeTween = null
+          this.isBlackHoleFocused = false
+          onComplete?.()
+        })
       },
     })
       .to(this.camera.position, { x: state.position.x, y: state.position.y, z: state.position.z }, 0)
       .to(this.controls.target, { x: state.target.x, y: state.target.y, z: state.target.z }, 0)
+    return true
   }
 
   start() {
@@ -485,6 +529,7 @@ export class UniverseScene {
     this.disposed = true
     this.stop()
     this.focusTimeline?.kill()
+    this.sceneFadeTween?.kill()
     this.resizeObserver.disconnect()
     document.removeEventListener('visibilitychange', this.onVisibilityChange)
     this.controls.removeEventListener('start', this.onControlsStart)

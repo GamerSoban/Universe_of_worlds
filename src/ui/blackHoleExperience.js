@@ -62,6 +62,7 @@ export function setupBlackHoleExperience(scene) {
 
   const open = () => {
     if (isOpen) return
+    if (!scene.focusBlackHole()) return
     isOpen = true
     previousFocus = document.activeElement
     window.clearTimeout(hideTimer)
@@ -73,7 +74,6 @@ export function setupBlackHoleExperience(scene) {
       { autoAlpha: 0 },
       { autoAlpha: 1, duration: reducedMotion ? 0 : 0.6, ease: 'power2.out' },
     )
-    scene.focusBlackHole()
     closeButton.focus({ preventScroll: true })
   }
 
@@ -81,7 +81,7 @@ export function setupBlackHoleExperience(scene) {
     if (!isOpen) return
     isOpen = false
     detailTimeline?.kill()
-    scene.restoreSolarSystem(() => {
+    const restored = scene.restoreSolarSystem(() => {
       detail.hidden = true
       detail.setAttribute('aria-hidden', 'true')
       const canRestoreFocus = previousFocus?.matches?.('button, a[href], [tabindex]:not([tabindex="-1"])')
@@ -89,6 +89,10 @@ export function setupBlackHoleExperience(scene) {
       const focusTarget = canRestoreFocus ? previousFocus : scene.renderer.domElement
       focusTarget.focus({ preventScroll: true })
     })
+    if (!restored) {
+      isOpen = true
+      return
+    }
     detailTimeline = gsap.to(detail, {
       autoAlpha: 0,
       delay: reducedMotion ? 0 : 0.78,

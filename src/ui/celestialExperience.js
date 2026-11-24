@@ -20,6 +20,10 @@ export function setupCelestialExperience(scene) {
       card.querySelector('#celestial-card-kicker').textContent = body.descriptor
       card.querySelector('#celestial-card-title').textContent = body.name
       card.querySelector('#celestial-card-summary').textContent = body.summary
+      card.querySelector('[data-open-celestial]').replaceChildren(
+        document.createTextNode(body.name === 'The Sun' ? 'Explore the star' : 'Explore this world'),
+        Object.assign(document.createElement('span'), { ariaHidden: 'true', textContent: '↗' }),
+      )
       card.hidden = false
       if (pointer) {
         const bounds = card.getBoundingClientRect()
@@ -45,41 +49,50 @@ export function setupCelestialExperience(scene) {
   const open = (id = currentId) => {
     const body = CELESTIAL_BODIES[id]
     if (!body || !id) return
-    currentId = id
+    if (detail.getAttribute('aria-hidden') === 'false') return
     previousFocus = document.activeElement
-    showCard(false)
-    detail.className = `celestial-detail celestial-detail--${body.layout}`
-    detail.style.setProperty('--body-accent', body.accent)
-    detail.querySelector('.celestial-place').textContent = body.place
-    detail.querySelector('#celestial-title').textContent = body.name
-    detail.querySelector('.celestial-descriptor').textContent = body.descriptor
-    detail.querySelector('.celestial-lead').textContent = body.lead
-    detail.querySelector('#celestial-story').textContent = body.story
-    detail.querySelector('.celestial-scale').textContent = body.scale
-    detail.querySelector('.celestial-facts').innerHTML = body.facts.map(([label,value]) => `<div><span>${label}</span><strong>${value}</strong></div>`).join('')
-    const article = detail.querySelector('.celestial-article')
-    article.replaceChildren()
-    body.sections.forEach(([heading,copy]) => {
-      const section = document.createElement('section')
-      const title = document.createElement('h3')
-      const paragraph = document.createElement('p')
-      title.textContent = heading
-      paragraph.textContent = copy
-      section.append(title,paragraph)
-      article.append(section)
-    })
-    const source = document.createElement('a')
-    source.href = CELESTIAL_SOURCE
-    source.target = '_blank'
-    source.rel = 'noreferrer'
-    source.textContent = 'NASA planetary fact sheet ↗'
-    article.append(source)
-    detail.hidden = false
-    detail.setAttribute('aria-hidden','false')
-    detailTween?.kill()
-    detailTween = gsap.fromTo(detail,{autoAlpha:0},{autoAlpha:1,duration:reducedMotion?0:0.55,ease:'power2.out'})
+    let focused
     try {
-      if (!scene.focusCelestialBody(id)) throw new Error(`Unable to focus ${body.name}`)
+      focused = scene.focusCelestialBody(id)
+    } catch (error) {
+      scene.restoreCelestialSystem(() => {})
+      console.error(`Could not focus ${body.name}.`, error)
+      return
+    }
+    if (!focused) return
+    try {
+      currentId = id
+      showCard(false)
+      detail.className = `celestial-detail celestial-detail--${body.layout}`
+      detail.style.setProperty('--body-accent', body.accent)
+      detail.querySelector('.celestial-place').textContent = body.place
+      detail.querySelector('#celestial-title').textContent = body.name
+      detail.querySelector('.celestial-descriptor').textContent = body.descriptor
+      detail.querySelector('.celestial-lead').textContent = body.lead
+      detail.querySelector('#celestial-story').textContent = body.story
+      detail.querySelector('.celestial-scale').textContent = body.scale
+      detail.querySelector('.celestial-facts').innerHTML = body.facts.map(([label,value]) => `<div><span>${label}</span><strong>${value}</strong></div>`).join('')
+      const article = detail.querySelector('.celestial-article')
+      article.replaceChildren()
+      body.sections.forEach(([heading,copy]) => {
+        const section = document.createElement('section')
+        const title = document.createElement('h3')
+        const paragraph = document.createElement('p')
+        title.textContent = heading
+        paragraph.textContent = copy
+        section.append(title,paragraph)
+        article.append(section)
+      })
+      const source = document.createElement('a')
+      source.href = CELESTIAL_SOURCE
+      source.target = '_blank'
+      source.rel = 'noreferrer'
+      source.textContent = 'NASA planetary fact sheet ↗'
+      article.append(source)
+      detail.hidden = false
+      detail.setAttribute('aria-hidden','false')
+      detailTween?.kill()
+      detailTween = gsap.fromTo(detail,{autoAlpha:0},{autoAlpha:1,duration:reducedMotion?0:0.55,ease:'power2.out'})
     } catch (error) {
       detail.hidden = true
       detail.setAttribute('aria-hidden','true')
@@ -91,12 +104,13 @@ export function setupCelestialExperience(scene) {
     close.focus({preventScroll:true})
   }
   const closeView = () => {
-    scene.restoreCelestialSystem(() => {
+    const restored = scene.restoreCelestialSystem(() => {
       detail.hidden = true
       detail.setAttribute('aria-hidden','true')
       const canRestore = previousFocus?.matches?.('button,a[href],[tabindex]:not([tabindex="-1"])') && !previousFocus.closest('[hidden]')
       ;(canRestore ? previousFocus : scene.renderer.domElement).focus({preventScroll:true})
     })
+    if (!restored) return
     detailTween?.kill()
     detailTween = gsap.to(detail,{autoAlpha:0,delay:reducedMotion?0:0.45,duration:reducedMotion?0:0.35})
   }
@@ -109,7 +123,7 @@ export function setupCelestialExperience(scene) {
   const onCardLeave = () => hideSoon()
   scene.setCelestialHandlers({
     onHover: (visible,pointer) => { if (visible) currentId=scene.hoveredBodyId; showCard(visible,pointer) },
-    onMove: (pointer) => { window.clearTimeout(hideTimer); const bounds=card.getBoundingClientRect(); const left=pointer.x>innerWidth/2?pointer.x-bounds.width-18:pointer.x+18; const top=pointer.y+bounds.height+18>innerHeight?pointer.y-bounds.height-18:pointer.y+18; card.style.left=`${Math.max(12,Math.min(left,innerWidth-bounds.width-12))}px`; card.style.top=`${Math.max(12,Math.min(top,innerHeight-bounds.height-12))}px` },
+    onMove: (pointer) => { window.clearTimeout(hideTimer); if (card.hidden) { showCard(true, pointer); return }; const bounds=card.getBoundingClientRect(); const left=pointer.x>innerWidth/2?pointer.x-bounds.width-18:pointer.x+18; const top=pointer.y+bounds.height+18>innerHeight?pointer.y-bounds.height-18:pointer.y+18; card.style.left=`${Math.max(12,Math.min(left,innerWidth-bounds.width-12))}px`; card.style.top=`${Math.max(12,Math.min(top,innerHeight-bounds.height-12))}px` },
     onCanvasLeave: hideSoon,
     onSelect: open,
   })
