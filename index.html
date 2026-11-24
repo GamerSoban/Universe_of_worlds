@@ -36,6 +36,67 @@
         <span>Our place among the stars</span>
         <span class="coordinates">SOL <i>·</i> MILKY WAY <i>·</i> 001</span>
       </footer>
+
+      <aside class="black-hole-card" id="black-hole-card" aria-labelledby="black-hole-card-title" hidden>
+        <p class="black-hole-card-kicker">A point of deep gravity</p>
+        <h2 id="black-hole-card-title"><strong>Sagittarius A*</strong></h2>
+        <p>At the heart of the Milky Way, a quiet supermassive black hole bends light around its shadow.</p>
+        <button class="black-hole-card-link" type="button" data-open-black-hole>
+          Enter its story <span aria-hidden="true">↗</span>
+        </button>
+      </aside>
+
+      <section class="black-hole-detail" id="black-hole-detail" role="dialog" aria-modal="true" aria-labelledby="black-hole-title" aria-describedby="black-hole-intro" hidden>
+        <div class="black-hole-detail-wash" aria-hidden="true"></div>
+        <button class="black-hole-close" type="button" data-close-black-hole>
+          <span aria-hidden="true">←</span> Return to the solar system
+        </button>
+        <div class="black-hole-detail-copy" tabindex="-1">
+          <h2 id="black-hole-title">Sagittarius A*</h2>
+          <p class="black-hole-identity">Favourite part of space</p>
+          <section class="black-hole-favourite" aria-labelledby="black-hole-favourite-title">
+            <h3 id="black-hole-favourite-title">Why it is my favourite</h3>
+            <p id="black-hole-intro">Black holes fascinate me because they bring together a mesmerizing image and some of the deepest ideas in physics: a dark boundary, glowing matter, light bent by gravity, and time experienced differently by different observers. Sagittarius A* makes those ideas feel closer because it lives at the centre of our own galaxy. I love that patient observations of stars and faint radio signals can reveal something so extreme.</p>
+          </section>
+          <div class="black-hole-facts" aria-label="Quick facts">
+            <div><span>LOCATION</span><strong>Milky Way centre</strong></div>
+            <div><span>DISTANCE</span><strong>About 26,000 light-years</strong></div>
+            <div><span>MASS</span><strong>About 4 million Suns</strong></div>
+          </div>
+          <div class="black-hole-article">
+            <section>
+              <h3>A quiet giant, close to home</h3>
+              <p>Sagittarius A* (often shortened to Sgr A*) is the supermassive black hole at the centre of the Milky Way. It lies roughly 26,000 light-years from Earth. By tracking stars that race around an unseen, compact mass, astronomers have measured an object with about four million times the Sun’s mass.</p>
+              <p>It is comparatively nearby for a supermassive black hole, and currently faint by the standards of active galactic nuclei. That makes our galaxy’s centre a remarkable natural laboratory: close enough to study individual stellar orbits, yet still full of unanswered questions.</p>
+            </section>
+            <section>
+              <h3>The edge of no return</h3>
+              <p>An event horizon is the boundary beyond which no signal can escape to the outside universe. The black hole itself is dark: it does not shine like a star or reflect light. The bright structure in visualizations comes from matter outside the horizon.</p>
+              <p>Gas pulled toward a black hole can form a hot, swirling accretion flow. As the gas interacts and loses orbital energy, it heats up and releases light across the electromagnetic spectrum. The flow around Sgr A* is comparatively faint and turbulent; this artistic disc is not a measured map of its exact shape or motion.</p>
+            </section>
+            <section>
+              <h3>Light takes the long way around</h3>
+              <p>Strong gravity curves the paths of passing light. This gravitational lensing can bend emission from behind the black hole into bright arcs around its dark shadow. The ring-like structure in the Event Horizon Telescope image is reconstructed from radio/submillimetre observations at 1.3 mm; its orange palette is assigned colour, not a visible-light photograph.</p>
+              <p>Time also depends on gravity and on how observers move. To a distant observer, light signals from a clock approaching the event horizon arrive increasingly delayed and redshifted, so that clock appears to slow. The falling observer’s own clock continues normally along their path.</p>
+            </section>
+            <section>
+              <h3>How we study the invisible</h3>
+              <p>Astronomers combine infrared measurements of stars orbiting the centre, observations of changing X-ray emission, and radio measurements at event-horizon scales. The Event Horizon Telescope links observatories around Earth into a virtual planet-sized instrument, allowing it to reconstruct the first image of Sgr A*’s shadow and surrounding emission.</p>
+              <p>That image is not a conventional camera snapshot. It is a carefully reconstructed view from sparse telescope data, tested against physical models and independent analysis methods. Its warm colours help us see variations in radio brightness.</p>
+            </section>
+            <section class="personal-note">
+              <h3>Our place in the galaxy</h3>
+              <p>Sagittarius A* makes these ideas feel close because it sits at the centre of our own galaxy. Patient observations of stars and faint radio signals let us study something extraordinarily distant and extreme.</p>
+            </section>
+          </div>
+          <p class="visualization-note">SCIENTIFICALLY INSPIRED VISUALIZATION · NOT TO SCALE · DISC MOTION IS ILLUSTRATIVE</p>
+          <nav class="black-hole-sources" aria-label="Further reading">
+            <a href="https://eventhorizontelescope.org/publications/first-sagittarius-event-horizon-telescope-results-i-shadow-supermassive-black-hole" target="_blank" rel="noreferrer">Event Horizon Telescope results <span aria-hidden="true">↗</span></a>
+            <a href="https://science.nasa.gov/universe/black-holes/anatomy/" target="_blank" rel="noreferrer">NASA: Anatomy of a black hole <span aria-hidden="true">↗</span></a>
+          </nav>
+        </div>
+        <p class="black-hole-visual-label"><span></span> Schwarzschild-inspired visualization</p>
+      </section>
     </main>
     <script type="module" src="/src/main.js"></script>
   </body>

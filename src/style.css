@@ -23,6 +23,7 @@ html, body, #app {
 
 body { min-height: 100vh; overflow: hidden; }
 button { font: inherit; }
+[hidden] { display: none !important; }
 
 .experience {
   position: relative;
@@ -141,6 +142,81 @@ h1 em { color: #d8c29f; font-weight: 400; }
 .scroll-hint { position: absolute; bottom: clamp(72px, 10vh, 102px); display: flex; align-items: center; gap: 10px; margin: 0; color: rgba(232, 230, 224, 0.42); font: 9px/1.4 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; }
 .scroll-hint span { display: block; width: 22px; height: 1px; background: rgba(221, 189, 141, 0.58); }
 .footer { bottom: clamp(25px, 4.3vh, 46px); color: rgba(232, 230, 224, 0.42); }
+
+.black-hole-card-link:focus-visible, .black-hole-close:focus-visible, .black-hole-sources a:focus-visible { outline: 2px solid #e5c99e; outline-offset: 4px; }
+
+.black-hole-card {
+  position: fixed;
+  z-index: 4;
+  width: min(330px, calc(100vw - 48px));
+  padding: 23px 25px 21px;
+  border: 1px solid rgba(224, 194, 157, 0.28);
+  background: linear-gradient(145deg, rgba(15, 16, 25, 0.88), rgba(7, 9, 17, 0.79));
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.32), inset 0 1px rgba(255, 255, 255, 0.035);
+  backdrop-filter: blur(18px);
+  pointer-events: auto;
+}
+.black-hole-card-kicker { margin: 0 0 12px; color: #d2ad7e; font: 9px/1.5 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; }
+.black-hole-card h2 { margin: 0; color: #f5eee3; font: 22px/1.2 Georgia, 'Times New Roman', serif; letter-spacing: -0.025em; }
+.black-hole-card p:not(.black-hole-card-kicker) { margin: 11px 0 17px; color: rgba(235, 233, 227, 0.68); font-size: 12px; line-height: 1.7; }
+.black-hole-card-link { display: inline-flex; align-items: center; gap: 20px; padding: 0; border: 0; color: #e8c797; background: transparent; cursor: pointer; font: 9px/1.5 var(--mono); letter-spacing: 0.11em; text-transform: uppercase; }
+.black-hole-card-link span { font-size: 14px; transition: transform 160ms ease; }
+.black-hole-card-link:hover span { transform: translate(2px, -2px); }
+
+.black-hole-detail {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  overflow: hidden;
+  background: transparent;
+}
+.black-hole-detail-wash { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, #010103 0%, rgba(1, 1, 3, 0.98) 31%, rgba(1, 1, 3, 0.82) 43%, rgba(1, 1, 3, 0.12) 67%, transparent 100%); }
+.black-hole-close { position: absolute; z-index: 2; top: clamp(25px, 4.3vh, 46px); left: clamp(24px, 5.2vw, 82px); display: inline-flex; align-items: center; gap: 12px; padding: 8px 0; border: 0; color: rgba(239, 233, 222, 0.78); background: transparent; cursor: pointer; font: 9px/1.5 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.black-hole-close span { color: #d6b17e; font-size: 16px; transition: transform 160ms ease; }
+.black-hole-close:hover span { transform: translateX(-3px); }
+.black-hole-detail-copy { position: absolute; z-index: 1; inset: 0 auto 0 clamp(24px, 6.2vw, 100px); width: min(900px, 51vw); overflow-y: auto; padding: clamp(180px, 27vh, 330px) 42px 50px 0; scrollbar-color: rgba(214, 177, 126, 0.42) transparent; scrollbar-width: thin; }
+.black-hole-identity { margin: 26px 0 38px; color: rgba(230, 225, 215, 0.76); font: 15px/1.6 var(--mono); letter-spacing: 0.17em; text-transform: uppercase; }
+.black-hole-detail h2 { margin: 0; color: #f4f4f4; font: 300 clamp(72px, 8vw, 150px)/0.98 'Segoe UI', Arial, sans-serif; letter-spacing: -0.075em; text-shadow: 0 5px 45px rgba(0, 0, 0, 0.4); }
+.black-hole-favourite { max-width: 700px; margin: 0 0 34px; }
+.black-hole-favourite h3 { margin: 0 0 12px; color: #e2c69e; font: 28px/1.35 Georgia, 'Times New Roman', serif; font-weight: 400; }
+.black-hole-favourite p { margin: 0; color: rgba(240, 240, 243, 0.9); font: clamp(20px, 1.7vw, 26px)/1.75 'Segoe UI', Arial, sans-serif; }
+.black-hole-facts { display: grid; grid-template-columns: 1fr 1.35fr 0.8fr; gap: 13px; padding: 16px 0; border-top: 1px solid rgba(214, 177, 126, 0.29); border-bottom: 1px solid rgba(214, 177, 126, 0.29); }
+.black-hole-facts div { display: grid; gap: 7px; align-content: start; }
+.black-hole-facts span { color: rgba(220, 205, 184, 0.49); font: 8px/1.3 var(--mono); letter-spacing: 0.11em; }
+.black-hole-facts strong { color: rgba(245, 238, 227, 0.94); font: 16px/1.55 var(--mono); font-weight: 400; }
+.black-hole-article { padding-top: 8px; }
+.black-hole-article section { margin-top: 25px; }
+.black-hole-article h3 { margin: 0 0 9px; color: #e2c69e; font: 20px/1.35 Georgia, 'Times New Roman', serif; font-weight: 400; }
+.black-hole-article p { margin: 0 0 14px; color: rgba(240, 239, 237, 0.86); font-size: 19px; line-height: 1.8; }
+.black-hole-article .personal-note { margin: 29px 0; padding-left: 16px; border-left: 1px solid #ba9062; }
+.black-hole-article .personal-note p { color: rgba(246, 237, 224, 0.92); font: 19px/1.8 Georgia, 'Times New Roman', serif; }
+.visualization-note { margin: 26px 0 14px; color: rgba(220, 205, 184, 0.46); font: 8px/1.6 var(--mono); letter-spacing: 0.1em; }
+.black-hole-sources { display: flex; flex-wrap: wrap; gap: 8px 19px; padding-bottom: 12px; }
+.black-hole-sources a { color: #d8bd98; font: 9px/1.5 var(--mono); letter-spacing: 0.025em; text-decoration-color: rgba(216, 189, 152, 0.4); text-underline-offset: 3px; }
+.black-hole-sources a:hover { color: #fff0d8; }
+.black-hole-visual-label { position: absolute; right: clamp(24px, 5.2vw, 82px); bottom: clamp(25px, 4.3vh, 46px); display: flex; align-items: center; gap: 10px; margin: 0; color: rgba(239, 233, 222, 0.49); font: 8px/1.5 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.black-hole-visual-label span { width: 5px; height: 5px; border-radius: 50%; background: #f2b17c; box-shadow: 0 0 12px 3px rgba(243, 147, 89, 0.55); }
+
+.scene canvas.is-black-hole-hovered { cursor: pointer; }
+
+@media (max-width: 850px) {
+  .black-hole-card { width: min(290px, calc(100vw - 36px)); padding: 18px 19px; }
+  .black-hole-detail { overflow-y: auto; background: rgba(3, 4, 10, 0.38); }
+  .black-hole-detail-wash { position: fixed; background: linear-gradient(180deg, rgba(3, 4, 10, 0.7), rgba(3, 4, 10, 0.88) 46%, rgba(3, 4, 10, 0.96)); }
+  .black-hole-close { position: fixed; top: 20px; left: 20px; font-size: 8px; }
+  .black-hole-detail-copy { position: relative; inset: auto; width: auto; max-height: none; margin: 0 20px; padding: 116px 0 15px; overflow: visible; }
+  .black-hole-identity { margin: 20px 0 28px; font-size: 12px; }
+  .black-hole-detail h2 { font-size: clamp(44px, 11vw, 82px); }
+  .black-hole-favourite h3 { font-size: 24px; }
+  .black-hole-favourite p { font-size: 19px; }
+  .black-hole-facts strong { font-size: 14px; }
+  .black-hole-article p, .black-hole-article .personal-note p { font-size: 17px; }
+  .black-hole-lede { margin: 20px 0 26px; font-size: 14px; }
+  .black-hole-facts { grid-template-columns: 1fr 1.2fr; }
+  .black-hole-facts div:last-child { grid-column: 1 / -1; }
+  .black-hole-article section { margin-top: 22px; }
+  .black-hole-visual-label { position: fixed; right: 20px; bottom: 18px; font-size: 7px; }
+}
 
 @media (max-width: 600px) {
   .masthead, .footer { left: 22px; right: 22px; font-size: 8px; letter-spacing: 0.08em; }

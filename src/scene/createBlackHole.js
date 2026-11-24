@@ -49,9 +49,22 @@ export function createBlackHole() {
     toneMapped: false,
   })
   const disk = new THREE.Mesh(diskGeometry, diskMaterial)
-  disk.rotation.x = THREE.MathUtils.degToRad(76)
+  disk.rotation.x = THREE.MathUtils.degToRad(63)
   disk.rotation.z = THREE.MathUtils.degToRad(-14)
   group.add(disk)
+
+  const photonRingGeometry = new THREE.TorusGeometry(4.95, 0.12, 8, 128)
+  const photonRingMaterial = new THREE.MeshBasicMaterial({
+    color: 0xffc18d,
+    transparent: true,
+    opacity: 0.72,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    toneMapped: false,
+  })
+  const photonRing = new THREE.Mesh(photonRingGeometry, photonRingMaterial)
+  photonRing.rotation.copy(disk.rotation)
+  group.add(photonRing)
 
   const innerDiskGeometry = new THREE.RingGeometry(5.0, 7.1, 128, 2)
   const innerDiskMaterial = new THREE.MeshBasicMaterial({
@@ -74,12 +87,15 @@ export function createBlackHole() {
       diskMaterial.uniforms.time.value = time
       disk.rotation.z = THREE.MathUtils.degToRad(-14) + time * 0.012
       innerDisk.rotation.z = THREE.MathUtils.degToRad(-14) - time * 0.02
+      photonRing.rotation.z = disk.rotation.z
     },
     dispose() {
       horizonGeometry.dispose()
       horizonMaterial.dispose()
       diskGeometry.dispose()
       diskMaterial.dispose()
+      photonRingGeometry.dispose()
+      photonRingMaterial.dispose()
       innerDiskGeometry.dispose()
       innerDiskMaterial.dispose()
     },
