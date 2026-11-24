@@ -10,6 +10,9 @@
   font-weight: 400;
   --ink-muted: rgba(232, 230, 224, 0.58);
   --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --bh-amber: #d2ad7e;
+  --bh-ivory: #f5eee3;
+  --bh-muted: rgba(235, 233, 227, 0.78);
 }
 
 * { box-sizing: border-box; }
@@ -148,20 +151,24 @@ h1 span { color: #d8c29f; }
 .black-hole-card {
   position: fixed;
   z-index: 4;
-  width: min(330px, calc(100vw - 48px));
-  padding: 23px 25px 21px;
-  border: 1px solid rgba(224, 194, 157, 0.28);
-  background: linear-gradient(145deg, rgba(15, 16, 25, 0.88), rgba(7, 9, 17, 0.79));
-  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.32), inset 0 1px rgba(255, 255, 255, 0.035);
-  backdrop-filter: blur(18px);
+  width: min(370px, calc(100vw - 48px));
+  padding: 25px 27px 0;
+  border: 1px solid rgba(224, 194, 157, 0.34);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(190, 112, 56, 0.15), transparent 42%),
+    linear-gradient(145deg, rgba(12, 12, 16, 0.97), rgba(5, 6, 11, 0.96));
+  box-shadow: 0 22px 70px rgba(0, 0, 0, 0.55), inset 0 1px rgba(255, 255, 255, 0.045);
   pointer-events: auto;
 }
-.black-hole-card-kicker { margin: 0 0 12px; color: #d2ad7e; font: 9px/1.5 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; }
-.black-hole-card h2 { margin: 0; color: #f5eee3; font: 22px/1.2 Georgia, 'Times New Roman', serif; letter-spacing: -0.025em; }
-.black-hole-card p:not(.black-hole-card-kicker) { margin: 11px 0 17px; color: rgba(235, 233, 227, 0.68); font-size: 12px; line-height: 1.7; }
-.black-hole-card-link { display: inline-flex; align-items: center; gap: 20px; padding: 0; border: 0; color: #e8c797; background: transparent; cursor: pointer; font: 9px/1.5 var(--mono); letter-spacing: 0.11em; text-transform: uppercase; }
-.black-hole-card-link span { font-size: 14px; transition: transform 160ms ease; }
+.black-hole-card::before { position: absolute; top: -1px; left: -1px; width: 68px; height: 2px; background: linear-gradient(90deg, #e8c797, rgba(232, 199, 151, 0)); content: ''; }
+.black-hole-card-kicker { margin: 0 0 11px; color: var(--bh-amber); font: 11px/1.5 var(--mono); letter-spacing: 0.02em; }
+.black-hole-card h2 { margin: 0; color: var(--bh-ivory); font: 27px/1.15 Georgia, 'Times New Roman', serif; letter-spacing: -0.025em; }
+.black-hole-card p:not(.black-hole-card-kicker) { margin: 13px 0 20px; color: var(--bh-muted); font-size: 15px; line-height: 1.65; }
+.black-hole-card-link { display: flex; width: calc(100% + 54px); min-height: 49px; align-items: center; justify-content: space-between; margin-left: -27px; padding: 0 27px; border: 0; border-top: 1px solid rgba(224, 194, 157, 0.2); color: #e8c797; background: rgba(255, 255, 255, 0.018); cursor: pointer; font: 11px/1.5 var(--mono); letter-spacing: 0.025em; text-align: left; transition: background-color 160ms ease, color 160ms ease; }
+.black-hole-card-link:hover { color: #fff0d8; background: rgba(211, 173, 119, 0.08); }
+.black-hole-card-link span { font-size: 17px; transition: transform 160ms ease; }
 .black-hole-card-link:hover span { transform: translate(2px, -2px); }
+.black-hole-card-link:focus-visible { outline: 2px solid #e5c99e; outline-offset: -4px; }
 
 .black-hole-detail {
   position: absolute;
@@ -199,8 +206,51 @@ h1 span { color: #d8c29f; }
 
 .scene canvas.is-black-hole-hovered { cursor: pointer; }
 
+.celestial-detail { position: absolute; z-index: 5; inset: 0; overflow: hidden; color: #f4f0e8; background: transparent; --body-accent: #d2ad7e; }
+.celestial-detail-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(3,5,13,.96) 0%, rgba(3,5,13,.86) 34%, rgba(3,5,13,.28) 60%, rgba(3,5,13,.08) 100%), radial-gradient(ellipse at 73% 48%, color-mix(in srgb, var(--body-accent), transparent 76%), transparent 46%); }
+.celestial-copy { position: absolute; z-index: 1; top: 50%; left: clamp(28px, 8vw, 122px); width: min(490px, 40vw); transform: translateY(-45%); }
+.celestial-place { margin: 0 0 26px; color: var(--body-accent); font: 11px/1.5 var(--mono); }
+.celestial-copy h2 { margin: 0; color: #f4f0e8; font: 400 clamp(58px, 8vw, 112px)/.92 Georgia, 'Times New Roman', serif; letter-spacing: -.065em; overflow-wrap: break-word; }
+.celestial-descriptor { margin: 20px 0 46px; color: var(--body-accent); font: 24px/1.25 Georgia, 'Times New Roman', serif; }
+.celestial-lead { max-width: 410px; margin: 0 0 14px; color: #f4f0e8; font: 23px/1.35 Georgia, 'Times New Roman', serif; }
+.celestial-story { max-width: 420px; margin: 0; color: rgba(240,239,237,.82); font-size: 16px; line-height: 1.75; }
+.celestial-facts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-top: 31px; padding-top: 16px; border-top: 1px solid color-mix(in srgb,var(--body-accent),transparent 58%); }
+.celestial-facts div { display: grid; align-content: start; gap: 8px; }
+.celestial-facts span { color: rgba(220,205,184,.56); font: 9px/1.4 var(--mono); }
+.celestial-facts strong { color: #f4eee3; font: 12px/1.5 var(--mono); font-weight: 400; }
+.celestial-scale { position: absolute; z-index: 1; right: clamp(25px,5vw,80px); bottom: clamp(28px,5vh,52px); margin: 0; color: rgba(240,235,226,.68); font: 11px/1.5 var(--mono); }
+.celestial-detail--veil .celestial-detail-shade { background: linear-gradient(90deg,rgba(9,6,4,.95),rgba(9,6,4,.7) 38%,transparent 72%),radial-gradient(ellipse at 72% 50%,rgba(224,166,91,.2),transparent 46%); }
+.celestial-detail--ocean .celestial-detail-shade { background: linear-gradient(90deg,rgba(2,8,17,.96),rgba(2,8,17,.76) 37%,transparent 72%),radial-gradient(ellipse at 74% 50%,rgba(75,166,230,.18),transparent 46%); }
+.celestial-detail--rust .celestial-detail-shade { background: linear-gradient(90deg,rgba(15,6,4,.96),rgba(15,6,4,.72) 38%,transparent 74%),radial-gradient(ellipse at 75% 48%,rgba(218,99,60,.18),transparent 48%); }
+.celestial-detail--bands .celestial-copy { width: min(420px,34vw); top: auto; bottom: clamp(70px,12vh,120px); transform:none; }
+.celestial-detail--bands .celestial-copy h2 { font-size: clamp(64px,9vw,132px); }
+.celestial-detail--rings .celestial-copy { top: auto; bottom: clamp(72px,12vh,128px); transform:none; width:min(440px,36vw); }
+.celestial-detail--tilt .celestial-copy { top: 42%; }
+.celestial-detail--abyss .celestial-detail-shade { background: linear-gradient(90deg,rgba(2,4,15,.97),rgba(2,4,15,.78) 37%,transparent 74%),radial-gradient(ellipse at 76% 52%,rgba(52,92,218,.2),transparent 48%); }
+.celestial-detail--corona .celestial-copy { top: 50%; bottom: auto; width: min(470px, 37vw); transform: translateY(-48%); }
+.celestial-detail--corona .celestial-copy h2 { font-size: clamp(66px, 9vw, 126px); }
+.celestial-detail--corona .celestial-descriptor { margin-bottom: 30px; }
+.celestial-detail--corona .celestial-facts { max-width: 440px; }
+.celestial-detail--corona .celestial-detail-shade { background: linear-gradient(90deg,rgba(8,5,2,.97),rgba(8,5,2,.74) 36%,transparent 74%),radial-gradient(ellipse at 74% 48%,rgba(255,154,55,.25),transparent 50%); }
+.celestial-detail--stone .celestial-copy { width: min(430px,36vw); }
+.celestial-detail--stone .celestial-lead, .celestial-detail--rust .celestial-lead { font-size: 27px; }
+.celestial-detail .black-hole-close:focus-visible { outline:2px solid #e5c99e; outline-offset:5px; }
+
 @media (max-width: 850px) {
-  .black-hole-card { width: min(290px, calc(100vw - 36px)); padding: 18px 19px; }
+  .celestial-detail { overflow-y: auto; background: transparent; }
+  .celestial-detail-shade { position: fixed; background: linear-gradient(180deg,rgba(3,5,13,.64),rgba(3,5,13,.92) 42%,#03050d 80%),radial-gradient(ellipse at 72% 28%,color-mix(in srgb,var(--body-accent),transparent 72%),transparent 44%); }
+  .celestial-copy, .celestial-detail--bands .celestial-copy, .celestial-detail--rings .celestial-copy, .celestial-detail--corona .celestial-copy { position: relative; inset: auto; width: auto; margin: 0 24px; padding: 126px 0 30px; transform:none; }
+  .celestial-detail--corona .celestial-copy h2 { font-size: clamp(54px, 13vw, 86px); }
+  .celestial-copy h2 { font-size: clamp(48px,12vw,82px); }
+  .celestial-descriptor { margin: 16px 0 28px; font-size: 21px; }
+  .celestial-lead { font-size: 21px; }
+  .celestial-story { font-size: 15px; }
+  .celestial-facts { grid-template-columns: 1fr 1fr; }
+  .celestial-scale { position: relative; right:auto; bottom:auto; margin: 0 24px 24px; }
+  .black-hole-card { width: min(330px, calc(100vw - 36px)); padding: 21px 21px 0; }
+  .black-hole-card h2 { font-size: 25px; }
+  .black-hole-card p:not(.black-hole-card-kicker) { font-size: 14px; }
+  .black-hole-card-link { width: calc(100% + 42px); margin-left: -21px; padding-inline: 21px; }
   .black-hole-detail { overflow-y: auto; background: rgba(3, 4, 10, 0.38); }
   .black-hole-detail-wash { position: fixed; background: linear-gradient(180deg, rgba(3, 4, 10, 0.7), rgba(3, 4, 10, 0.88) 46%, rgba(3, 4, 10, 0.96)); }
   .black-hole-close { position: fixed; top: 20px; left: 20px; font-size: 8px; }
@@ -238,4 +288,48 @@ h1 span { color: #d8c29f; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+}
+
+/* Planetary reading view: one scroll container owns the full long-form content. */
+.celestial-detail { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
+.celestial-detail-shade { position: fixed; }
+.celestial-copy,
+.celestial-detail--bands .celestial-copy,
+.celestial-detail--rings .celestial-copy,
+.celestial-detail--corona .celestial-copy {
+  position: relative;
+  inset: auto;
+  top: auto;
+  bottom: auto;
+  width: min(490px, 40vw);
+  max-height: none;
+  margin: 0 0 0 clamp(28px, 8vw, 122px);
+  padding: clamp(145px, 19vh, 190px) 12px 48px 0;
+  overflow: visible;
+  transform: none;
+}
+.celestial-detail--bands .celestial-copy,
+.celestial-detail--rings .celestial-copy,
+.celestial-detail--corona .celestial-copy { width: min(490px, 40vw); }
+.celestial-scale { position: relative; right: auto; bottom: auto; margin: 0 28px 32px clamp(28px, 8vw, 122px); }
+
+@media (max-width: 850px) {
+  .celestial-copy,
+  .celestial-detail--bands .celestial-copy,
+  .celestial-detail--rings .celestial-copy,
+  .celestial-detail--corona .celestial-copy {
+    width: auto;
+    margin: 0 24px;
+    padding: 126px 0 30px;
+  }
+  .celestial-scale { margin: 0 24px 28px; }
+}
+
+/* Uranus: give its long, pale title room beside the sharply tilted live render. */
+.celestial-detail--tilt .celestial-copy { top: auto; bottom: auto; width: min(455px, 38vw); padding-top: clamp(175px, 23vh, 230px); }
+.celestial-detail--tilt .celestial-copy h2 { max-width: 430px; font-size: clamp(62px, 7.5vw, 104px); letter-spacing: -.07em; }
+.celestial-detail--tilt .celestial-descriptor { max-width: 330px; margin-top: 17px; margin-bottom: 34px; }
+@media (max-width: 850px) {
+  .celestial-detail--tilt .celestial-copy { width: auto; padding-top: 126px; }
+  .celestial-detail--tilt .celestial-copy h2 { font-size: clamp(48px, 12vw, 82px); }
 }

@@ -27,9 +27,11 @@ export class SolarSystem {
     this.orbits = PLANETS.map((data) => {
       const planet = new Planet(data, this.textureLoader)
       const orbit = new Orbit(data, planet, this.orbitGeometry, this.orbitMaterial)
+      planet.surface.userData.celestialId = data.name.toLowerCase()
       this.object.add(orbit.object)
       return orbit
     })
+    this.selectables = this.orbits.map(({ planet }) => planet.surface)
   }
 
   update(elapsed) {

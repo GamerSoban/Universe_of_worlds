@@ -63,6 +63,7 @@ export class UniverseScene {
     this.isVisible = !document.hidden
     this.frameId = null
     this.elapsed = 0
+    this.animationSpeed = 1
     this.previousTime = 0
     this.frameDistance = null
     this.disposed = false
@@ -81,6 +82,8 @@ export class UniverseScene {
     this.pointer = new THREE.Vector2()
     this.pointerDown = null
     this.blackHoleHandlers = null
+    this.celestialHandlers = null
+    this.hoveredBodyId = null
     this.blackHoleFocusState = null
     this.focusTimeline = null
     this.isBlackHoleFocused = false
@@ -96,19 +99,21 @@ export class UniverseScene {
         this.setBlackHoleHover(false)
         return
       }
-      this.setBlackHoleHover(this.isPointerOverBlackHole(event), event)
+      this.updatePointerHover(event)
     }
     this.onWindowPointerUp = (event) => {
       if (!this.pointerDown || this.pointerDown.id !== event.pointerId) return
       const wasClick = !this.pointerDown.dragged && event.button === 0
       this.pointerDown = null
-      if (wasClick && this.isPointerOverBlackHole(event)) {
-        this.blackHoleHandlers?.onSelect?.()
+      if (wasClick) {
+        const bodyId = this.pickCelestialBody(event)
+        if (bodyId === 'sagittarius-a') this.blackHoleHandlers?.onSelect?.()
+        else if (bodyId) this.celestialHandlers?.onSelect?.(bodyId)
       }
     }
     this.onCanvasPointerLeave = () => {
       if (this.pointerDown?.dragged) return
-      if (this.blackHoleHovered) this.blackHoleHandlers?.onCanvasLeave?.()
+      if (this.hoveredBodyId) this.scheduleHoveredBodyHide()
     }
     this.renderer.domElement.addEventListener('pointerdown', this.onCanvasPointerDown)
     this.renderer.domElement.addEventListener('pointermove', this.onCanvasPointerMove)
@@ -206,6 +211,144 @@ export class UniverseScene {
     this.blackHoleHandlers = handlers
   }
 
+  setCelestialHandlers(handlers) {
+    this.celestialHandlers = handlers
+  }
+
+  pickCelestialBody(event) {
+    if (this.isBlackHoleFocused || this.isCelestialFocused) return null
+    const bounds = this.renderer.domElement.getBoundingClientRect()
+    if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) return null
+    this.pointer.set(((event.clientX - bounds.left) / bounds.width) * 2 - 1, -((event.clientY - bounds.top) / bounds.height) * 2 + 1)
+    this.raycaster.setFromCamera(this.pointer, this.camera)
+    const targets = [...this.solarSystem.selectables, this.centralLight.selectable, this.blackHole.object]
+    const hit = this.raycaster.intersectObjects(targets, true)[0]
+    if (!hit) return null
+    let ancestor = hit.object
+    while (ancestor && ancestor !== this.blackHole.object) ancestor = ancestor.parent
+    if (ancestor === this.blackHole.object) return 'sagittarius-a'
+    return hit.object.userData.celestialId || null
+  }
+
+  updatePointerHover(event) {
+    const id = this.pickCelestialBody(event)
+    if (id === this.hoveredBodyId) {
+      if (id) this.hoveredHandler(id)?.onMove?.({ x: event.clientX, y: event.clientY })
+      return
+    }
+    if (this.hoveredBodyId) this.hoveredHandler(this.hoveredBodyId)?.onHover?.(false)
+    this.hoveredBodyId = id
+    this.renderer.domElement.classList.toggle('is-black-hole-hovered', Boolean(id))
+    if (id) this.hoveredHandler(id)?.onHover?.(true, { x: event.clientX, y: event.clientY })
+  }
+
+  hoveredHandler(id) {
+    return id === 'sagittarius-a' ? this.blackHoleHandlers : this.celestialHandlers
+  }
+
+  scheduleHoveredBodyHide() {
+    const id = this.hoveredBodyId
+    this.hoveredHandler(id)?.onCanvasLeave?.()
+  }
+
+  focusCelestialBody(id) {
+    if (this.isCelestialFocused || this.disposed) return
+    const orbit = this.solarSystem.orbits.find(({ data }) => data.name.toLowerCase() === id)
+    const body = id === 'sun' ? this.centralLight.selectable : orbit?.planet.surface
+    if (!body) return false
+    this.setBlackHoleHover(false)
+    this.isCelestialFocused = true
+    this.animationSpeed = 0
+    const worldPosition = body.getWorldPosition(new THREE.Vector3())
+    this.celestialFocusState = {
+      position: this.camera.position.clone(), target: this.controls.target.clone(),
+      minDistance: this.controls.minDistance, maxDistance: this.controls.maxDistance,
+      enabled: this.controls.enabled, solarVisible: this.solarSystem.orbits.map(({ object }) => object.visible),
+      centralVisible: this.centralLight.object.visible, selected: id, orbit,
+    }
+    this.controls.enabled = false
+    this.solarSystem.orbits.forEach(({ object, path, planet }) => {
+      object.visible = planet === orbit?.planet
+      path.visible = false
+    })
+    this.centralLight.object.visible = true
+    const offset = this.camera.position.clone().sub(this.controls.target).normalize()
+    const distance = id === 'sun' ? 13 : Math.max(1.4, orbit.data.radius * 6.2)
+    const right = new THREE.Vector3(1, 0, 0).applyQuaternion(this.camera.quaternion)
+    const framingOffset = distance * 0.12
+    const target = worldPosition.clone().addScaledVector(right, -framingOffset)
+    const destination = worldPosition.clone().addScaledVector(offset, distance).addScaledVector(right, -framingOffset)
+    this.focusTimeline?.kill()
+    this.focusTimeline = gsap.timeline({defaults:{duration:this.reducedMotion?0:1.35,ease:'power3.inOut'},onComplete:()=>{this.controls.target.copy(target);this.controls.minDistance=Math.max(0.5,distance*0.35);this.controls.maxDistance=distance*3;this.controls.enabled=false;this.controls.update();this.focusTimeline=null}})
+      .to(this.camera.position,{x:destination.x,y:destination.y,z:destination.z},0)
+      .to(this.controls.target,{x:target.x,y:target.y,z:target.z},0)
+    return true
+  }
+
+  restoreCelestialSystem(onComplete) {
+    if (!this.isCelestialFocused || !this.celestialFocusState || this.disposed) return
+    this.focusTimeline?.kill()
+    this.controls.enabled = false
+    const state = this.celestialFocusState
+    this.focusTimeline = gsap.timeline({defaults:{duration:this.reducedMotion?0:1.1,ease:'power3.inOut'},onComplete:()=>{
+      this.controls.target.copy(state.target); this.controls.minDistance=state.minDistance; this.controls.maxDistance=state.maxDistance
+      this.controls.enabled=state.enabled
+      this.solarSystem.update(this.elapsed)
+      const fadeTargets = []
+      this.solarSystem.orbits.forEach((orbit,index)=>{
+        orbit.object.visible=state.solarVisible[index]
+        orbit.path.visible=true
+        if (state.solarVisible[index]) {
+          orbit.object.traverse((object) => {
+            if (!object.isMesh || !object.material) return
+            const materials = Array.isArray(object.material) ? object.material : [object.material]
+            for (const material of materials) {
+              if (material.transparent || material.opacity < 1) continue
+              material.transparent = true
+              material.opacity = 0
+              material.needsUpdate = true
+              fadeTargets.push(material)
+            }
+          })
+          orbit.path.material.transparent = true
+          orbit.path.material.opacity = 0
+          fadeTargets.push(orbit.path.material)
+        }
+      })
+      this.centralLight.object.visible=state.centralVisible
+      if (state.centralVisible) this.centralLight.object.traverse((object) => {
+        if (!object.isMesh || !object.material) return
+        const materials = Array.isArray(object.material) ? object.material : [object.material]
+        for (const material of materials) {
+          if (material.transparent || material.opacity < 1) continue
+          material.transparent = true
+          material.opacity = 0
+          material.needsUpdate = true
+          fadeTargets.push(material)
+        }
+      })
+      if (!fadeTargets.length) {
+        this.isCelestialFocused = false
+        this.celestialFocusState = null
+        this.focusTimeline = null
+        this.controls.update()
+        onComplete?.()
+        return
+      }
+      this.isCelestialFocused=false; this.celestialFocusState=null; this.focusTimeline=null
+      this.controls.update()
+      if (this.reducedMotion) {
+        fadeTargets.forEach((material) => { material.opacity = 1; material.transparent = false; material.needsUpdate = true })
+        onComplete?.()
+        return
+      }
+      gsap.to(fadeTargets, { opacity: 1, duration: 0.7, ease: 'power2.out', onComplete: () => {
+        fadeTargets.forEach((material) => { material.transparent = false; material.needsUpdate = true })
+        onComplete?.()
+      } })
+    }}).to(this.camera.position,{x:state.position.x,y:state.position.y,z:state.position.z},0).to(this.controls.target,{x:state.target.x,y:state.target.y,z:state.target.z},0)
+  }
+
   isPointerOverBlackHole(event) {
     if (this.isBlackHoleFocused) return false
     const bounds = this.renderer.domElement.getBoundingClientRect()
@@ -221,14 +364,12 @@ export class UniverseScene {
   }
 
   setBlackHoleHover(hovered, event) {
-    if (this.isBlackHoleFocused) return
-    if (this.blackHoleHovered === hovered) {
-      if (hovered && event) this.blackHoleHandlers?.onMove?.({ x: event.clientX, y: event.clientY })
-      return
-    }
-    this.blackHoleHovered = hovered
-    this.renderer.domElement.classList.toggle('is-black-hole-hovered', hovered)
-    this.blackHoleHandlers?.onHover?.(hovered, event && { x: event.clientX, y: event.clientY })
+    if (this.isBlackHoleFocused || this.isCelestialFocused) return
+    if (hovered) return
+    if (this.hoveredBodyId) this.hoveredHandler(this.hoveredBodyId)?.onHover?.(false)
+    this.hoveredBodyId = null
+    this.blackHoleHovered = false
+    this.renderer.domElement.classList.remove('is-black-hole-hovered')
   }
 
   focusBlackHole() {
@@ -310,11 +451,15 @@ export class UniverseScene {
     if (this.focusTimeline) this.camera.lookAt(this.controls.target)
     else this.controls.update()
     if (!this.reducedMotion) {
-      if (this.previousTime) this.elapsed += Math.min((time - this.previousTime) / 1000, 0.05)
+      const delta = this.previousTime ? Math.min((time - this.previousTime) / 1000, 0.05) : 0
       this.previousTime = time
-      this.centralLight.animate(this.elapsed)
-      this.solarSystem.update(this.elapsed)
-      this.blackHole.update(this.elapsed)
+      if (!this.isCelestialFocused) {
+        this.animationSpeed = Math.min(1, this.animationSpeed + delta / 1.6)
+        this.elapsed += delta * this.animationSpeed
+        this.centralLight.animate(this.elapsed)
+        this.solarSystem.update(this.elapsed)
+        this.blackHole.update(this.elapsed)
+      }
     }
     this.render()
 

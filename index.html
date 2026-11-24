@@ -45,6 +45,26 @@
         </button>
       </aside>
 
+      <aside class="black-hole-card celestial-card" id="celestial-card" aria-labelledby="celestial-card-title" hidden>
+        <p class="black-hole-card-kicker" id="celestial-card-kicker"></p>
+        <h2 id="celestial-card-title"></h2>
+        <p id="celestial-card-summary"></p>
+        <button class="black-hole-card-link" type="button" data-open-celestial>Explore this world <span aria-hidden="true">↗</span></button>
+      </aside>
+
+      <section class="celestial-detail" id="celestial-detail" role="dialog" aria-modal="true" aria-labelledby="celestial-title" aria-describedby="celestial-story" hidden>
+        <div class="celestial-detail-shade" aria-hidden="true"></div>
+        <button class="black-hole-close" type="button" data-close-celestial><span aria-hidden="true">←</span> Return to the solar system</button>
+        <div class="celestial-copy">
+          <p class="celestial-place"></p><h2 id="celestial-title"></h2>
+          <p class="celestial-descriptor"></p><p class="celestial-lead"></p><p class="celestial-story" id="celestial-story"></p>
+          <div class="celestial-facts"></div>
+          <article class="celestial-article"></article>
+          <article class="celestial-article"></article>
+        </div>
+        <p class="celestial-scale"></p>
+      </section>
+
       <section class="black-hole-detail" id="black-hole-detail" role="dialog" aria-modal="true" aria-labelledby="black-hole-title" aria-describedby="black-hole-intro" hidden>
         <div class="black-hole-detail-wash" aria-hidden="true"></div>
         <button class="black-hole-close" type="button" data-close-black-hole>

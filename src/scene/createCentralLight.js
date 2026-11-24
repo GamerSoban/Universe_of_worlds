@@ -15,6 +15,7 @@ export function createCentralLight(textureLoader) {
     metalness: 0,
   })
   const core = new THREE.Mesh(coreGeometry, coreMaterial)
+  core.userData.celestialId = 'sun'
   const surfaceTexture = textureLoader.load(sunTexture, (map) => {
     if (disposed) {
       map.dispose()
@@ -71,6 +72,7 @@ export function createCentralLight(textureLoader) {
 
   return {
     object: group,
+    selectable: core,
     animate(time) {
       const pulse = 1 + Math.sin(time * 0.45) * 0.025
       glow.scale.setScalar(3.2 * pulse)
