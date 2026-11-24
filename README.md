@@ -1,6 +1,6 @@
 # A Universe of Worlds
 
-A cinematic solar-system exploration website built with vanilla JavaScript, Three.js, GSAP, and Vite. The scene includes a level XZ solar system viewed by an elevated perspective camera, the Sun, eight textured rotating planets, orbital paths, Saturn and Uranus rings, atmospheric overlays, a layered starfield, procedural nebulae, and a distant black hole. Planet selection and camera transitions are not included in this stage.
+A cinematic solar-system exploration website built with vanilla JavaScript, Three.js, GSAP, and Vite. The scene includes a level XZ solar system viewed by an elevated perspective camera, damped mouse orbit and zoom controls, the Sun, eight textured rotating planets, orbital paths, Saturn and Uranus rings, atmospheric overlays, a layered starfield, procedural nebulae, and a distant black hole. Planet selection and camera transitions are not included in this stage.
 
 ## Requirements
 
@@ -42,7 +42,7 @@ npm run preview
 ## Project structure
 
 - `src/main.js` starts the scene and UI.
-- `src/scene/` contains the Three.js scene, starfield, and central light.
+- `src/scene/` contains the Three.js scene, OrbitControls setup, starfield, and central light.
 - `src/scene/createDeepSpaceBackground.js` and `src/scene/createBlackHole.js` create procedural background visuals.
 - `src/scene/planetData.js` contains the centralized planet properties and texture references.
 - `src/assets/textures/` contains locally bundled planetary maps.

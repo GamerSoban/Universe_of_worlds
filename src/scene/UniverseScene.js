@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { createCentralLight } from './createCentralLight.js'
 import { createStarfield } from './createStarfield.js'
 import { createDeepSpaceBackground } from './createDeepSpaceBackground.js'
@@ -7,13 +8,14 @@ import { SolarSystem, SOLAR_SYSTEM } from './SolarSystem.js'
 
 const CAMERA_ELEVATION = THREE.MathUtils.degToRad(22)
 const FRAME_FILL = 0.85
+const MIN_CAMERA_DISTANCE = Math.max(16, SOLAR_SYSTEM.sunRadius * 6)
 
 export class UniverseScene {
   constructor(container) {
     this.container = container
     this.scene = new THREE.Scene()
-    this.scene.background = new THREE.Color('#03050d')
-    this.camera = new THREE.PerspectiveCamera(28, 1, 0.1, 600)
+    this.scene.background = new THREE.Color('#02030a')
+    this.camera = new THREE.PerspectiveCamera(28, 1, 0.1, 3000)
     this.camera.up.set(0, 1, 0)
     this.camera.position.set(0, 30, 74)
     this.camera.lookAt(0, 0, 0)
@@ -30,36 +32,65 @@ export class UniverseScene {
     this.starfield = createStarfield()
     this.deepSpace = createDeepSpaceBackground()
     this.blackHole = createBlackHole()
-    this.background = new THREE.Group()
-    this.background.add(this.deepSpace.object, this.starfield.object, this.blackHole.object)
     this.centralLight = createCentralLight(this.textureLoader)
     this.solarSystem = new SolarSystem(this.textureLoader)
     this.ambientLight = new THREE.AmbientLight(0x8999c3, 0.045)
     this.scene.add(
-      this.background,
+      this.deepSpace.object,
+      this.starfield.object,
+      this.blackHole.object,
       this.centralLight.object,
       this.solarSystem.object,
       this.ambientLight,
     )
+
+    this.controls = new OrbitControls(this.camera, this.renderer.domElement)
+    this.controls.target.set(0, 0, 0)
+    this.controls.enableRotate = true
+    this.controls.enableZoom = true
+    this.controls.enablePan = false
+    this.controls.enableDamping = true
+    this.controls.dampingFactor = 0.065
+    this.controls.rotateSpeed = 0.55
+    this.controls.zoomSpeed = 0.7
+    this.controls.minPolarAngle = THREE.MathUtils.degToRad(18)
+    this.controls.maxPolarAngle = THREE.MathUtils.degToRad(84)
+    this.controls.minDistance = MIN_CAMERA_DISTANCE
 
     this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     this.isVisible = !document.hidden
     this.frameId = null
     this.elapsed = 0
     this.previousTime = 0
+    this.frameDistance = null
     this.disposed = false
+
+    this.resize()
+    this.positionBlackHole()
+    this.onControlsStart = () => {
+      if (this.reducedMotion && this.isVisible) this.start()
+    }
+    this.onControlsChange = () => {
+      if (this.reducedMotion && this.isVisible) this.start()
+    }
+    this.controls.addEventListener('start', this.onControlsStart)
+    this.controls.addEventListener('change', this.onControlsChange)
 
     this.resizeObserver = new ResizeObserver(() => this.resize())
     this.resizeObserver.observe(this.container)
     this.onVisibilityChange = () => {
       this.isVisible = !document.hidden
-      if (this.isVisible) this.start()
-      else this.stop()
+      if (!this.isVisible) this.stop()
+      else if (this.reducedMotion) {
+        this.controls.update()
+        this.render()
+      } else {
+        this.start()
+      }
     }
     document.addEventListener('visibilitychange', this.onVisibilityChange)
 
-    this.resize()
-    this.render(0)
+    this.render()
     if (!this.reducedMotion) this.start()
   }
 
@@ -68,6 +99,7 @@ export class UniverseScene {
     const height = Math.max(1, this.container.clientHeight)
     this.camera.aspect = width / height
     this.camera.updateProjectionMatrix()
+
     const orbitRadius = SOLAR_SYSTEM.outerOrbit
     const bodyMargin = SOLAR_SYSTEM.maximumPlanetRadius
     const horizontalRadius = orbitRadius + bodyMargin
@@ -79,26 +111,44 @@ export class UniverseScene {
       depthRadius ** 2 + (horizontalRadius / (tangentHorizontal * FRAME_FILL)) ** 2,
     )
     const verticalDistance = depthRadius + verticalRadius / (tangentVertical * FRAME_FILL)
-    const distance = Math.max(horizontalDistance, verticalDistance)
-    this.camera.position.set(
-      0,
-      distance * Math.sin(CAMERA_ELEVATION),
-      distance * Math.cos(CAMERA_ELEVATION),
-    )
-    this.camera.lookAt(0, 0, 0)
-    this.camera.updateMatrixWorld()
-    this.background.position.copy(this.camera.position)
-    this.background.quaternion.copy(this.camera.quaternion)
+    const frameDistance = Math.max(horizontalDistance, verticalDistance)
+    const maxDistance = Math.max(frameDistance * 1.45, frameDistance + 60)
 
-    const blackHoleDepth = 210
-    const backgroundHalfHeight = blackHoleDepth * tangentVertical
-    const backgroundHalfWidth = backgroundHalfHeight * this.camera.aspect
-    this.blackHole.object.position.set(backgroundHalfWidth * 0.66, backgroundHalfHeight * 0.48, -blackHoleDepth)
+    this.controls.maxDistance = maxDistance
+    if (this.frameDistance === null) {
+      this.camera.position.set(
+        0,
+        frameDistance * Math.sin(CAMERA_ELEVATION),
+        frameDistance * Math.cos(CAMERA_ELEVATION),
+      )
+    } else {
+      const currentDistance = this.camera.position.distanceTo(this.controls.target)
+      const zoomRatio = currentDistance / this.frameDistance
+      const nextDistance = THREE.MathUtils.clamp(
+        frameDistance * zoomRatio,
+        this.controls.minDistance,
+        maxDistance,
+      )
+      const offset = this.camera.position.clone().sub(this.controls.target)
+      const spherical = new THREE.Spherical().setFromVector3(offset)
+      spherical.radius = nextDistance
+      this.camera.position.copy(this.controls.target).add(new THREE.Vector3().setFromSpherical(spherical))
+    }
+
+    this.frameDistance = frameDistance
+    this.controls.update()
     this.renderer.setSize(width, height, false)
   }
 
+  positionBlackHole() {
+    const distantOffset = new THREE.Vector3(470, 280, -1550)
+      .applyQuaternion(this.camera.quaternion)
+    this.blackHole.object.position.copy(this.camera.position).add(distantOffset)
+    this.blackHole.object.quaternion.copy(this.camera.quaternion)
+  }
+
   start() {
-    if (this.disposed || !this.isVisible || this.reducedMotion || this.frameId !== null) return
+    if (this.disposed || !this.isVisible || this.frameId !== null) return
     this.previousTime = 0
     this.frameId = window.requestAnimationFrame((time) => this.animate(time))
   }
@@ -107,15 +157,19 @@ export class UniverseScene {
     this.frameId = null
     if (this.disposed || !this.isVisible) return
 
-    if (this.previousTime) this.elapsed += Math.min((time - this.previousTime) / 1000, 0.05)
-    this.previousTime = time
-    this.starfield.object.rotation.y = this.elapsed * 0.0025
-    this.starfield.object.rotation.x = Math.sin(this.elapsed * 0.08) * 0.0015
-    this.centralLight.animate(this.elapsed)
-    this.solarSystem.update(this.elapsed)
-    this.blackHole.update(this.elapsed)
-    this.render(this.elapsed)
-    this.frameId = window.requestAnimationFrame((nextTime) => this.animate(nextTime))
+    this.controls.update()
+    if (!this.reducedMotion) {
+      if (this.previousTime) this.elapsed += Math.min((time - this.previousTime) / 1000, 0.05)
+      this.previousTime = time
+      this.centralLight.animate(this.elapsed)
+      this.solarSystem.update(this.elapsed)
+      this.blackHole.update(this.elapsed)
+    }
+    this.render()
+
+    if (!this.reducedMotion) {
+      this.frameId = window.requestAnimationFrame((nextTime) => this.animate(nextTime))
+    }
   }
 
   render() {
@@ -136,12 +190,14 @@ export class UniverseScene {
     this.stop()
     this.resizeObserver.disconnect()
     document.removeEventListener('visibilitychange', this.onVisibilityChange)
+    this.controls.removeEventListener('start', this.onControlsStart)
+    this.controls.removeEventListener('change', this.onControlsChange)
+    this.controls.dispose()
     this.starfield.dispose()
     this.deepSpace.dispose()
     this.blackHole.dispose()
     this.centralLight.dispose()
     this.solarSystem.dispose()
-    this.background.removeFromParent()
     this.renderer.dispose()
     this.renderer.domElement.remove()
   }

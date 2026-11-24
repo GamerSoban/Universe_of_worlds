@@ -66,6 +66,7 @@ export function createBlackHole() {
   const innerDisk = new THREE.Mesh(innerDiskGeometry, innerDiskMaterial)
   innerDisk.rotation.copy(disk.rotation)
   group.add(innerDisk)
+  group.scale.setScalar(2.2)
 
   return {
     object: group,

@@ -36,7 +36,8 @@ button { font: inherit; }
 
 .scene, .scene-vignette { position: absolute; inset: 0; }
 .scene { z-index: -2; }
-.scene canvas { display: block; width: 100%; height: 100%; }
+.scene canvas { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; cursor: grab; }
+.scene canvas:active { cursor: grabbing; }
 
 .scene-vignette {
   z-index: -1;
