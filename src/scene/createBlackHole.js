@@ -28,6 +28,16 @@ const diskFragmentShader = `
   }
 `
 
+const haloFragmentShader = `
+  varying vec2 vUv;
+  void main() {
+    float radius = length((vUv - 0.5) * 2.0);
+    float glow = exp(-radius * 5.2) * (1.0 - smoothstep(0.72, 1.0, radius));
+    vec3 color = mix(vec3(0.38, 0.08, 0.025), vec3(1.0, 0.42, 0.13), 1.0 - radius);
+    gl_FragColor = vec4(color, glow * 0.52);
+  }
+`
+
 export function createBlackHole() {
   const group = new THREE.Group()
   group.name = 'Distant black hole'
@@ -52,6 +62,21 @@ export function createBlackHole() {
   disk.rotation.x = THREE.MathUtils.degToRad(63)
   disk.rotation.z = THREE.MathUtils.degToRad(-14)
   group.add(disk)
+
+  const haloGeometry = new THREE.PlaneGeometry(34, 34)
+  const haloMaterial = new THREE.ShaderMaterial({
+    vertexShader: diskVertexShader,
+    fragmentShader: haloFragmentShader,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    toneMapped: false,
+  })
+  const halo = new THREE.Mesh(haloGeometry, haloMaterial)
+  halo.rotation.copy(disk.rotation)
+  halo.position.z = -0.16
+  group.add(halo)
 
   const photonRingGeometry = new THREE.TorusGeometry(4.95, 0.12, 8, 128)
   const photonRingMaterial = new THREE.MeshBasicMaterial({
@@ -79,7 +104,7 @@ export function createBlackHole() {
   const innerDisk = new THREE.Mesh(innerDiskGeometry, innerDiskMaterial)
   innerDisk.rotation.copy(disk.rotation)
   group.add(innerDisk)
-  group.scale.setScalar(2.2)
+  group.scale.setScalar(3.6)
 
   return {
     object: group,
@@ -94,6 +119,8 @@ export function createBlackHole() {
       horizonMaterial.dispose()
       diskGeometry.dispose()
       diskMaterial.dispose()
+      haloGeometry.dispose()
+      haloMaterial.dispose()
       photonRingGeometry.dispose()
       photonRingMaterial.dispose()
       innerDiskGeometry.dispose()
