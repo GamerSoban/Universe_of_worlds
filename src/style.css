@@ -84,8 +84,9 @@ button { font: inherit; }
 
 .landing-content { position: absolute; top: 49%; left: clamp(34px, 7.4vw, 112px); width: min(520px, 40vw); transform: translateY(-50%); pointer-events: auto; }
 .is-exploring .landing-content, .is-exploring .scroll-hint { pointer-events: none; }
-.eyebrow { display: flex; align-items: center; justify-content: center; gap: 11px; margin: 0 0 25px; color: #d7bd94; font: 10px/1.4 var(--mono); letter-spacing: 0.18em; text-transform: uppercase; }
-.eyebrow-line { display: block; width: 24px; height: 1px; background: #c49e68; }
+.eyebrow { display: flex; align-items: center; gap: 11px; margin: 0 0 25px; color: #aeb9d4; font: 10px/1.4 var(--mono); letter-spacing: 0.18em; text-transform: uppercase; text-shadow: 0 0 18px rgba(120, 151, 218, 0.32); }
+.eyebrow-line { display: block; width: 30px; height: 1px; background: linear-gradient(90deg, #9bc8f5, #d2ad7e); box-shadow: 0 0 12px rgba(123, 170, 238, 0.48); }
+.eyebrow-separator { color: #d2ad7e; }
 
 h1 {
   margin: 0;
@@ -100,7 +101,9 @@ h1 {
   min-width: 0;
 }
 
-h1 span { color: #d8c29f; }
+h1 span {
+  color: #d8c29f;
+}
 .subtitle { max-width: 390px; margin: 25px 0 30px; color: rgba(235, 233, 227, 0.82); font-size: 16px; line-height: 1.75; letter-spacing: 0.01em; }
 
 .explore-button {
@@ -381,4 +384,83 @@ h1 span { color: #d8c29f; }
 @media (pointer: coarse) {
   .control-hint { font-size: 0; }
   .control-hint::after { content: 'Tap a world to explore'; font-size: 10px; }
+}
+
+/* Expanded-view type and reading rhythm */
+.celestial-copy,
+.celestial-detail--bands .celestial-copy,
+.celestial-detail--rings .celestial-copy,
+.celestial-detail--corona .celestial-copy,
+.celestial-detail--tilt .celestial-copy {
+  width: min(560px, 44vw);
+}
+.celestial-copy h2,
+.celestial-detail--tilt .celestial-copy h2 { letter-spacing: -0.04em; text-wrap: balance; }
+.celestial-place { margin-bottom: 20px; font-size: 12px; letter-spacing: 0.08em; }
+.celestial-descriptor { text-wrap: pretty; }
+.celestial-lead { max-width: 34ch; line-height: 1.45; text-wrap: pretty; }
+.celestial-story { max-width: 65ch; font-size: clamp(16px, 1.05vw, 18px); line-height: 1.8; text-wrap: pretty; }
+.celestial-facts { gap: 16px; margin-top: 34px; padding-top: 18px; }
+.celestial-facts div { gap: 9px; }
+.celestial-facts span { font-size: 10px; line-height: 1.5; letter-spacing: 0.045em; }
+.celestial-facts strong { font-size: 14px; line-height: 1.55; font-variant-numeric: tabular-nums; }
+.celestial-article { max-width: 65ch; }
+.celestial-article section { margin-top: 34px; padding-top: 22px; }
+.celestial-article h3 { margin-bottom: 12px; font-size: 23px; line-height: 1.3; text-wrap: balance; }
+.celestial-article p { font-size: 18px; line-height: 1.8; text-wrap: pretty; }
+.celestial-article a { font-size: 13px; }
+
+.black-hole-detail-copy { width: min(68ch, 54vw); }
+.black-hole-detail h2 { font-size: clamp(64px, 7vw, 120px); letter-spacing: -0.04em; text-wrap: balance; }
+.black-hole-identity { font-size: 13px; line-height: 1.7; letter-spacing: 0.12em; }
+.black-hole-favourite { max-width: 65ch; margin-bottom: 38px; }
+.black-hole-favourite h3 { font-size: 29px; line-height: 1.3; text-wrap: balance; }
+.black-hole-favourite p { font-size: clamp(19px, 1.55vw, 23px); line-height: 1.75; text-wrap: pretty; }
+.black-hole-facts { gap: 18px; padding: 19px 0; }
+.black-hole-facts span { color: rgba(232, 212, 183, 0.78); font-size: 10px; line-height: 1.5; letter-spacing: 0.08em; }
+.black-hole-facts strong { font-size: 15px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.black-hole-article { max-width: 68ch; padding-top: 12px; }
+.black-hole-article section { margin-top: 32px; }
+.black-hole-article h3 { margin-bottom: 11px; font-size: 22px; line-height: 1.35; text-wrap: balance; }
+.black-hole-article p { font-size: 18px; line-height: 1.8; text-wrap: pretty; }
+.black-hole-article .personal-note p { font-size: 19px; line-height: 1.8; }
+.visualization-note { color: rgba(232, 212, 183, 0.72); font-size: 10px; letter-spacing: 0.06em; }
+.black-hole-sources { gap: 12px 22px; }
+.black-hole-sources a { font-size: 11px; line-height: 1.7; }
+
+@media (max-width: 850px) {
+  .celestial-copy,
+  .celestial-detail--bands .celestial-copy,
+  .celestial-detail--rings .celestial-copy,
+  .celestial-detail--corona .celestial-copy,
+  .celestial-detail--tilt .celestial-copy { width: auto; }
+  .celestial-place { margin-bottom: 17px; font-size: 11px; }
+  .celestial-lead { font-size: 21px; }
+  .celestial-story { font-size: 17px; line-height: 1.78; }
+  .celestial-facts { gap: 15px 12px; }
+  .celestial-facts span { font-size: 10px; }
+  .celestial-facts strong { font-size: 14px; }
+  .celestial-article section { margin-top: 27px; padding-top: 18px; }
+  .celestial-article h3 { font-size: 21px; }
+  .celestial-article p { font-size: 17px; line-height: 1.78; }
+  .black-hole-detail-copy { width: auto; }
+  .black-hole-identity { font-size: 12px; }
+  .black-hole-favourite h3 { font-size: 25px; }
+  .black-hole-favourite p { font-size: 19px; line-height: 1.72; }
+  .black-hole-facts span { font-size: 9px; }
+  .black-hole-facts strong { font-size: 14px; }
+  .black-hole-article section { margin-top: 26px; }
+  .black-hole-article h3 { font-size: 21px; }
+  .black-hole-article p,
+  .black-hole-article .personal-note p { font-size: 17px; line-height: 1.75; }
+  .visualization-note { font-size: 9px; }
+  .black-hole-sources a { font-size: 11px; }
+}
+
+@media (max-width: 600px) {
+  .celestial-copy h2 { letter-spacing: -0.04em; }
+  .celestial-facts { margin-top: 28px; }
+  .black-hole-detail-copy { padding-bottom: 30px; }
+  .black-hole-facts { gap: 14px 10px; }
+  .black-hole-sources { gap: 12px 18px; }
 }

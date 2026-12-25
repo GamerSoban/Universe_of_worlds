@@ -1,17 +1,29 @@
 import * as THREE from 'three'
 
 const STAR_LAYERS = [
-  { count: 1900, size: 3.1, opacity: 0.4, color: 0x96a9db, radius: 1000, depth: 100 },
-  { count: 1050, size: 4.0, opacity: 0.64, color: 0xc5d4ff, radius: 1280, depth: 100 },
-  { count: 360, size: 5.2, opacity: 0.84, color: 0xffdfbd, radius: 1540, depth: 80 },
+  { count: 2500, size: 3.6, opacity: 0.52, radius: 820, depth: 260 },
+  { count: 1450, size: 4.2, opacity: 0.66, radius: 1120, depth: 300 },
+  { count: 460, size: 5.2, opacity: 0.8, radius: 1480, depth: 240 },
+  { count: 1250, size: 3.2, opacity: 0.42, radius: 900, depth: 360, galacticBand: true },
 ]
 
-function makePositions(count, radius, depth) {
+const STAR_TINTS = [
+  new THREE.Color('#d8e4ff'),
+  new THREE.Color('#f4ead9'),
+  new THREE.Color('#b8c9ed'),
+  new THREE.Color('#fff2dc'),
+]
+
+function makeStarAttributes(layer) {
+  const { count, radius, depth } = layer
   const positions = new Float32Array(count * 3)
+  const colors = new Float32Array(count * 3)
 
   for (let i = 0; i < count; i += 1) {
     const azimuth = Math.random() * Math.PI * 2
-    const vertical = Math.random() * 2 - 1
+    const vertical = layer.galacticBand
+      ? (Math.random() * 2 - 1) * 0.19
+      : Math.random() * 2 - 1
     const ringRadius = Math.sqrt(1 - vertical * vertical)
     const distance = radius + Math.random() * depth
     const index = i * 3
@@ -19,9 +31,15 @@ function makePositions(count, radius, depth) {
     positions[index] = Math.cos(azimuth) * ringRadius * distance
     positions[index + 1] = vertical * distance
     positions[index + 2] = Math.sin(azimuth) * ringRadius * distance
+
+    const tint = STAR_TINTS[Math.floor(Math.random() * STAR_TINTS.length)]
+    const brightness = 0.62 + Math.random() * 0.48
+    colors[index] = tint.r * brightness
+    colors[index + 1] = tint.g * brightness
+    colors[index + 2] = tint.b * brightness
   }
 
-  return positions
+  return { positions, colors }
 }
 
 export function createStarfield() {
@@ -31,20 +49,26 @@ export function createStarfield() {
 
   for (const layer of STAR_LAYERS) {
     const geometry = new THREE.BufferGeometry()
+    const attributes = makeStarAttributes(layer)
     geometry.setAttribute('position', new THREE.BufferAttribute(
-      makePositions(layer.count, layer.radius, layer.depth),
+      attributes.positions,
       3,
     ))
+    geometry.setAttribute('color', new THREE.BufferAttribute(attributes.colors, 3))
     const material = new THREE.PointsMaterial({
-      color: layer.color,
+      color: 0xffffff,
       size: layer.size,
       sizeAttenuation: true,
       transparent: true,
       opacity: layer.opacity,
+      vertexColors: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
+      toneMapped: false,
     })
-    group.add(new THREE.Points(geometry, material))
+    const stars = new THREE.Points(geometry, material)
+    if (layer.galacticBand) stars.rotation.set(0.74, -0.28, 0.16)
+    group.add(stars)
     resources.push(geometry, material)
   }
 

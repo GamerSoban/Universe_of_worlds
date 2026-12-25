@@ -91,6 +91,7 @@ export class UniverseScene {
     this.isVisible = !document.hidden
     this.frameId = null
     this.elapsed = 0
+    this.backgroundViewDirection = new THREE.Vector3()
     this.animationSpeed = 1
     this.previousTime = 0
     this.frameDistance = null
@@ -513,6 +514,7 @@ export class UniverseScene {
   }
 
   render() {
+    this.deepSpace.update(this.elapsed, this.camera.getWorldDirection(this.backgroundViewDirection))
     this.renderer.render(this.scene, this.camera)
   }
 

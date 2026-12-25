@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-26T10:03:34Z",
+  "title": "Design System: A Universe of Worlds",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Antique Gold",
+        "canonical": "#d2ad7e",
+        "tonalRamp": ["#21170e", "#3d2a19", "#5e4025", "#805a36", "#a77b51", "#d2ad7e", "#e8d4b8", "#f7f1e8"]
+      },
+      "pale-gold": {
+        "role": "secondary",
+        "displayName": "Pale Gold",
+        "canonical": "#d8c29f",
+        "tonalRamp": ["#201a11", "#3d3020", "#5d492f", "#806644", "#a88a60", "#d8c29f", "#ebdfca", "#f8f4ed"]
+      },
+      "deep-space": {
+        "role": "neutral",
+        "displayName": "Deep Space",
+        "canonical": "#03050d",
+        "tonalRamp": ["#03050d", "#101522", "#1d2639", "#303d55", "#4c5a72", "#748096", "#aab2bf", "#f0f1f3"]
+      },
+      "scene-space": {
+        "role": "neutral",
+        "displayName": "Scene Space",
+        "canonical": "#02030a",
+        "tonalRamp": ["#02030a", "#10121a", "#1d2230", "#30384a", "#4c566c", "#747d90", "#aaafbb", "#f0f1f3"]
+      },
+      "black-hole-black": {
+        "role": "neutral",
+        "displayName": "Black-Hole Black",
+        "canonical": "#010103",
+        "tonalRamp": ["#010103", "#101014", "#1c1c22", "#303039", "#4e4e58", "#777780", "#b2b2b8", "#f1f0ef"]
+      },
+      "warm-ivory": {
+        "role": "neutral",
+        "displayName": "Warm Ivory",
+        "canonical": "#f4f0e8",
+        "tonalRamp": ["#191713", "#302c25", "#4c463c", "#6b6355", "#918777", "#b8ad9b", "#d9d1c4", "#f4f0e8"]
+      },
+      "muted-ink": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "rgba(232, 230, 224, 0.58)",
+        "tonalRamp": ["#191a1c", "#303234", "#4b4d4f", "#696b6c", "#898a8a", "#aaa9a7", "#ceccc7", "#f3f0e9"]
+      }
+    },
+    "typographyMeta": {
+      "display": {"displayName": "Editorial Display", "purpose": "Landing title and major celestial headings."},
+      "black-hole-title": {"displayName": "Feature Title", "purpose": "Sagittarius A* story title; a lighter sans-serif counterpoint to planet names."},
+      "body": {"displayName": "Reading Text", "purpose": "Introductory and scientific story copy."},
+      "label": {"displayName": "Observatory Label", "purpose": "Compact navigation, metadata, and control hints."}
+    },
+    "shadows": [
+      {"name": "hover-card", "value": "0 22px 70px rgba(0, 0, 0, 0.55), inset 0 1px rgba(255, 255, 255, 0.045)", "purpose": "Lift the transient celestial information card above the scene."},
+      {"name": "landing-title", "value": "0 4px 42px rgba(3, 5, 13, 0.5)", "purpose": "Keep the large landing title legible over the moving space scene."},
+      {"name": "accent-hover", "value": "0 0 30px rgba(222, 179, 118, 0.12)", "purpose": "Subtle hover response on the Explore action only."}
+    ],
+    "motion": [
+      {"name": "space-drift", "value": "shader time drift with camera-direction response", "purpose": "Give the existing deep-space texture a faint sense of depth without adding particles or another render pass."},
+      {"name": "micro-control", "value": "160ms ease", "purpose": "Arrow, close control, and hover-card action feedback."},
+      {"name": "button-transition", "value": "180ms ease", "purpose": "Explore action color, border, background, and shadow transitions."},
+      {"name": "hint-transition", "value": "240ms ease", "purpose": "Reveal the canvas control hint after entering the experience."},
+      {"name": "reduced-motion", "value": "prefers-reduced-motion: reduce", "purpose": "Shorten CSS transitions and remove smooth scrolling for visitors who request reduced motion."}
+    ],
+    "breakpoints": [
+      {"name": "tablet-story-layout", "value": "850px"},
+      {"name": "mobile-layout", "value": "600px"},
+      {"name": "short-landscape", "value": "max-height: 620px and min-width: 601px"}
+    ]
+  },
+  "components": [
+    {
+      "name": "Explore Button",
+      "kind": "button",
+      "refersTo": "explore-button",
+      "description": "The single prominent action that begins the 3D experience.",
+      "html": "<button class=\"ds-explore\" type=\"button\"><span>Explore the universe</span><span aria-hidden=\"true\">↗</span></button>",
+      "css": ".ds-explore { display: inline-flex; min-height: 54px; align-items: center; justify-content: center; gap: 27px; padding: 0 21px 0 25px; border: 1px solid rgba(222, 198, 161, 0.5); border-radius: 2px; color: #f3e8d6; background: rgba(14, 16, 25, 0.48); cursor: pointer; font: 10px/1 'SFMono-Regular', Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; transition: color 180ms ease, border-color 180ms ease, background 180ms ease, box-shadow 180ms ease; } .ds-explore:hover { border-color: #ddbd8d; color: #fff8ed; background: rgba(211, 173, 119, 0.13); box-shadow: 0 0 30px rgba(222, 179, 118, 0.12); } .ds-explore:focus-visible { outline: 2px solid #e5c99e; outline-offset: 5px; } .ds-explore span:last-child { color: #d5b17d; font: 15px 'Segoe UI', Arial, sans-serif; transition: transform 180ms ease; } .ds-explore:hover span:last-child { transform: translate(2px, -2px); }"
+    },
+    {
+      "name": "Return Control",
+      "kind": "button",
+      "description": "A quiet text-only control for returning from a story to the system.",
+      "html": "<button class=\"ds-return\" type=\"button\"><span aria-hidden=\"true\">←</span> Return to the solar system</button>",
+      "css": ".ds-return { display: inline-flex; align-items: center; gap: 12px; padding: 8px 0; border: 0; color: rgba(239, 233, 222, 0.78); background: transparent; cursor: pointer; font: 9px/1.5 'SFMono-Regular', Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; } .ds-return span { color: #d6b17e; font: 16px 'Segoe UI', Arial, sans-serif; transition: transform 160ms ease; } .ds-return:hover span { transform: translateX(-3px); } .ds-return:focus-visible { outline: 2px solid #e5c99e; outline-offset: 5px; }"
+    },
+    {
+      "name": "Celestial Information Card",
+      "kind": "card",
+      "refersTo": "info-card",
+      "description": "A cursor-following summary card with one clear path into the selected object's story.",
+      "html": "<article class=\"ds-info\"><p class=\"ds-kicker\">A point of deep gravity</p><h2>Sagittarius A*</h2><p>At the heart of the Milky Way, a quiet supermassive black hole bends light around its shadow.</p><button class=\"ds-card-action\" type=\"button\">Enter its story <span aria-hidden=\"true\">↗</span></button></article>",
+      "css": ".ds-info { position: relative; width: min(370px, calc(100vw - 48px)); padding: 25px 27px 0; border: 1px solid rgba(224, 194, 157, 0.34); color: #f5eee3; background: radial-gradient(ellipse at 100% 0%, rgba(190, 112, 56, 0.15), transparent 42%), linear-gradient(145deg, rgba(12, 12, 16, 0.97), rgba(5, 6, 11, 0.96)); box-shadow: 0 22px 70px rgba(0, 0, 0, 0.55), inset 0 1px rgba(255, 255, 255, 0.045); } .ds-info::before { position: absolute; top: -1px; left: -1px; width: 68px; height: 2px; background: linear-gradient(90deg, #e8c797, transparent); content: ''; } .ds-kicker { margin: 0 0 11px; color: #d2ad7e; font: 11px/1.5 'SFMono-Regular', Consolas, monospace; } .ds-info h2 { margin: 0; color: #f5eee3; font: 27px/1.15 Georgia, 'Times New Roman', serif; letter-spacing: -0.025em; } .ds-info p:not(.ds-kicker) { margin: 13px 0 20px; color: rgba(235, 233, 227, 0.78); font: 15px/1.65 'Segoe UI', Arial, sans-serif; } .ds-card-action { display: flex; width: calc(100% + 54px); min-height: 49px; align-items: center; justify-content: space-between; margin-left: -27px; padding: 0 27px; border: 0; border-top: 1px solid rgba(224, 194, 157, 0.2); color: #e8c797; background: rgba(255, 255, 255, 0.018); cursor: pointer; font: 11px/1.5 'SFMono-Regular', Consolas, monospace; text-align: left; transition: background-color 160ms ease, color 160ms ease; } .ds-card-action:hover { color: #fff0d8; background: rgba(211, 173, 119, 0.08); } .ds-card-action:focus-visible { outline: 2px solid #e5c99e; outline-offset: -4px; }"
+    },
+    {
+      "name": "Story Facts",
+      "kind": "custom",
+      "description": "A compact ruled strip for a few key measurements within a story.",
+      "html": "<div class=\"ds-facts\"><div><span>LOCATION</span><strong>Milky Way centre</strong></div><div><span>DISTANCE</span><strong>About 26,000 light-years</strong></div><div><span>MASS</span><strong>About 4 million Suns</strong></div></div>",
+      "css": ".ds-facts { display: grid; grid-template-columns: 1fr 1.35fr 0.8fr; gap: 13px; padding: 16px 0; border-top: 1px solid rgba(214, 177, 126, 0.29); border-bottom: 1px solid rgba(214, 177, 126, 0.29); } .ds-facts div { display: grid; gap: 7px; align-content: start; } .ds-facts span { color: rgba(220, 205, 184, 0.49); font: 8px/1.3 'SFMono-Regular', Consolas, monospace; letter-spacing: 0.11em; } .ds-facts strong { color: #fff8ed; font: 400 16px/1.55 'SFMono-Regular', Consolas, monospace; } @media (max-width: 850px) { .ds-facts { grid-template-columns: 1fr 1.2fr; } .ds-facts div:last-child { grid-column: 1 / -1; } }"
+    },
+    {
+      "name": "Observatory Masthead",
+      "kind": "nav",
+      "description": "A sparse top-edge identity and edition marker over the live scene.",
+      "html": "<header class=\"ds-masthead\"><span class=\"ds-brand\" aria-hidden=\"true\"><span></span></span><span>A field guide to the cosmos</span><span>No. 01 · The Solar System</span></header>",
+      "css": ".ds-masthead { display: flex; align-items: center; justify-content: space-between; gap: 18px; color: rgba(232, 230, 224, 0.58); font: 10px/1.4 'SFMono-Regular', Consolas, monospace; letter-spacing: 0.13em; text-transform: uppercase; } .ds-brand { position: relative; display: block; flex: 0 0 21px; width: 21px; height: 21px; border: 1px solid rgba(241, 221, 184, 0.65); border-radius: 50%; } .ds-brand::before, .ds-brand::after, .ds-brand span { position: absolute; display: block; background: #ecd7b3; content: ''; } .ds-brand::before { width: 1px; height: 25px; top: -3px; left: 9px; } .ds-brand::after { width: 25px; height: 1px; top: 9px; left: -3px; } .ds-brand span { width: 3px; height: 3px; left: 8px; top: 8px; border-radius: 50%; box-shadow: 0 0 10px 2px rgba(255, 218, 166, 0.48); } @media (max-width: 600px) { .ds-masthead { font-size: 8px; letter-spacing: 0.08em; } .ds-masthead > span:last-child { max-width: 96px; text-align: right; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "A Quiet Observatory",
+    "overview": "The interface frames a live 3D astronomy scene like a field guide viewed from a quiet observatory. The Solar System remains the main visual subject; interface elements sit lightly over it, using restrained editorial copy and small technical labels to help visitors understand what they are seeing.\n\nThe same visual language carries into the object stories. Planet and Sun views pair large serif names with readable scientific context and object-specific accent colors. The Sagittarius A* story uses a more spacious, near-black reading field that keeps its luminous visualization present behind the text. Atmospheric overlays and soft shadows support legibility and depth without turning the experience into a conventional stack of cards.",
+    "keyCharacteristics": [
+      "Cinematic, contemplative, and scientific.",
+      "Deep-space darks with antique-gold and warm-ivory details.",
+      "Editorial serif display type paired with plain sans-serif reading text and monospaced labels.",
+      "Sparse, faint blue space texture with restrained camera-aware movement.",
+      "A live 3D scene framed by restrained, layered interface elements."
+    ],
+    "rules": [
+      {"name": "The One Accent Rule", "body": "Gold carries emphasis in small, deliberate places; let the astronomical imagery provide most of the color.", "section": "colors"},
+      {"name": "The Three Voices Rule", "body": "Use serif for editorial names, sans-serif for reading, and monospace for short metadata; do not use monospaced type for long paragraphs.", "section": "typography"},
+      {"name": "The Scene-First Rule", "body": "UI overlays should frame the celestial objects and leave the 3D scene visible wherever the reading task permits.", "section": "elevation"}
+    ],
+    "dos": [
+      "Do preserve the dark canvas and warm-ivory text contrast.",
+      "Do use antique gold for key actions, focus indicators, small rules, and restrained editorial emphasis.",
+      "Do keep planet and Sun story accents connected to the selected object.",
+      "Do keep long-form story copy scrollable and within a readable column.",
+      "Do let the 3D objects remain visible through targeted gradients and atmospheric shading.",
+      "Do respect the reduced-motion preference already supported by the interface."
+    ],
+    "donts": [
+      "Don't flatten the live astronomy scene into a static background image.",
+      "Don't turn every story section into an elevated card.",
+      "Don't use glow as a general-purpose border or emphasis treatment; reserve it for the scene and selected interactive states.",
+      "Don't replace the established serif, sans-serif, and monospace roles with an unrelated type system.",
+      "Don't treat the artistic Sagittarius A* visualization as a scientifically exact rendering."
+    ]
+  }
+}

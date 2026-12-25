@@ -15,15 +15,17 @@ const diskFragmentShader = `
     vec2 p = vUv - 0.5;
     float radius = length(p) * 2.0;
     float angle = atan(p.y, p.x);
-    float bands = 0.5 + 0.5 * sin(radius * 110.0 + sin(angle * 7.0 + time * 0.3) * 4.0 - time * 1.7);
-    float innerHeat = 1.0 - smoothstep(0.42, 0.66, radius);
-    vec3 warm = vec3(1.0, 0.34, 0.1);
-    vec3 hot = vec3(1.0, 0.78, 0.45);
-    vec3 cool = vec3(0.18, 0.5, 0.92);
-    vec3 color = mix(warm, hot, bands * 0.66 + innerHeat * 0.24);
-    color = mix(color, cool, smoothstep(0.72, 0.98, radius) * 0.48);
-    float ringMask = smoothstep(0.4, 0.45, radius) * (1.0 - smoothstep(0.95, 1.0, radius));
-    float alpha = ringMask * (0.28 + bands * 0.42);
+    float flow = 0.5 + 0.5 * sin(radius * 72.0 + sin(angle * 3.0 + time * 0.24) * 2.4
+      + sin(angle * 8.0 - time * 0.37) * 1.1 - time * 1.1);
+    float innerHeat = 1.0 - smoothstep(0.4, 0.7, radius);
+    float brightArc = pow(max(0.0, 0.5 + 0.5 * cos(angle - time * 0.09)), 3.0);
+    vec3 warm = vec3(0.72, 0.2, 0.055);
+    vec3 hot = vec3(1.0, 0.72, 0.39);
+    vec3 cool = vec3(0.2, 0.43, 0.69);
+    vec3 color = mix(warm, hot, flow * 0.5 + innerHeat * 0.24 + brightArc * 0.25);
+    color = mix(color, cool, smoothstep(0.77, 1.0, radius) * 0.36);
+    float ringMask = smoothstep(0.4, 0.46, radius) * (1.0 - smoothstep(0.94, 1.0, radius));
+    float alpha = ringMask * (0.42 + flow * 0.43 + brightArc * 0.16);
     gl_FragColor = vec4(color, alpha);
   }
 `
@@ -32,9 +34,9 @@ const haloFragmentShader = `
   varying vec2 vUv;
   void main() {
     float radius = length((vUv - 0.5) * 2.0);
-    float glow = exp(-radius * 5.2) * (1.0 - smoothstep(0.72, 1.0, radius));
-    vec3 color = mix(vec3(0.38, 0.08, 0.025), vec3(1.0, 0.42, 0.13), 1.0 - radius);
-    gl_FragColor = vec4(color, glow * 0.52);
+    float glow = exp(-radius * 4.4) * (1.0 - smoothstep(0.76, 1.0, radius));
+    vec3 color = mix(vec3(0.24, 0.055, 0.018), vec3(1.0, 0.5, 0.2), 1.0 - radius);
+    gl_FragColor = vec4(color, glow * 0.7);
   }
 `
 
@@ -82,7 +84,7 @@ export function createBlackHole() {
   const photonRingMaterial = new THREE.MeshBasicMaterial({
     color: 0xffc18d,
     transparent: true,
-    opacity: 0.72,
+    opacity: 0.92,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     toneMapped: false,
@@ -95,7 +97,7 @@ export function createBlackHole() {
   const innerDiskMaterial = new THREE.MeshBasicMaterial({
     color: 0x81c9ff,
     transparent: true,
-    opacity: 0.27,
+    opacity: 0.38,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
     depthWrite: false,
@@ -104,7 +106,7 @@ export function createBlackHole() {
   const innerDisk = new THREE.Mesh(innerDiskGeometry, innerDiskMaterial)
   innerDisk.rotation.copy(disk.rotation)
   group.add(innerDisk)
-  group.scale.setScalar(3.6)
+  group.scale.setScalar(6.6)
 
   return {
     object: group,
